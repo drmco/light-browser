@@ -1,0 +1,11 @@
+/target
+/dist
+/build
+*.apk
+*.aab
+*.exe
+*.msi
+*.pdb
+.idea/
+.vscode/
+.DS_Store
