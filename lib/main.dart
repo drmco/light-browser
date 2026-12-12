@@ -78,9 +78,9 @@ class _BrowserHomeState extends State<BrowserHome> {
   Widget build(BuildContext context) {
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
-        const SingleActivator(LogicalKeyboardKey.control, includeRepeats: false):
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true):
             const _FocusAddressIntent(),
-        const SingleActivator(LogicalKeyboardKey.alt, includeRepeats: false):
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true):
             const _GoBackIntent(),
       },
       child: Actions(
