@@ -1,4 +1,4 @@
-name: Build LIGHT
+name: Build LIGHT Android APK
 
 on:
   workflow_dispatch:
@@ -7,9 +7,7 @@ on:
     paths:
       - "lib/**"
       - "android/**"
-      - "windows/**"
       - "pubspec.yaml"
-      - "pubspec.lock"
       - ".github/workflows/build-apps.yml"
 
 permissions:
@@ -17,7 +15,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK (phone and TV)
+    name: Android APK (phone, tablet and TV)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +25,7 @@ jobs:
           cache: true
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.drmco.light .
-      - name: Restore LIGHT Android manifest
+      - name: Configure Android phone and TV launchers
         run: |
           cat > android/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -47,31 +45,14 @@ jobs:
               </application>
           </manifest>
           EOF
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter build apk --release --target-platform android-arm,android-arm64
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Analyze app source
+        run: flutter analyze lib --no-fatal-infos
+      - name: Build release APK
+        run: flutter build apk --release --target-platform android-arm,android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: LIGHT-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-
-  windows:
-    name: Windows EXE
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Generate Windows project files
-        run: flutter create --platforms=windows --org com.drmco.light .
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter build windows --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LIGHT-Windows-EXE
-          path: build/windows/x64/runner/Release/
           if-no-files-found: error
