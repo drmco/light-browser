@@ -47,6 +47,11 @@ jobs:
           EOF
       - name: Resolve packages
         run: flutter pub get
+      - name: Patch Android WebView plugin for current Gradle
+        run: |
+          PLUGIN_GRADLE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_inappwebview_android-*/android/build.gradle' -print -quit)
+          test -n "$PLUGIN_GRADLE"
+          sed -i "s/proguard-android.txt/proguard-android-optimize.txt/g" "$PLUGIN_GRADLE"
       - name: Analyze app source
         run: flutter analyze lib --no-fatal-infos
       - name: Build release APK
