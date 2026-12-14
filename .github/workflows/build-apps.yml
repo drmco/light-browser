@@ -49,9 +49,20 @@ jobs:
         run: flutter pub get
       - name: Patch Android WebView plugin for current Gradle
         run: |
-          PLUGIN_GRADLE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_inappwebview_android-*/android/build.gradle' -print -quit)
-          test -n "$PLUGIN_GRADLE"
-          sed -i "s/proguard-android.txt/proguard-android-optimize.txt/g" "$PLUGIN_GRADLE"
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path.home() / ".pub-cache/hosted/pub.dev"
+          matches = list(root.glob("flutter_inappwebview_android-*/android/build.gradle"))
+          if not matches:
+              raise SystemExit("WebView Android Gradle file not found")
+          for path in matches:
+              source = path.read_text()
+              updated = source.replace("proguard-android.txt", "proguard-android-optimize.txt")
+              path.write_text(updated)
+              if "proguard-android.txt" in path.read_text():
+                  raise SystemExit(f"ProGuard patch did not apply: {path}")
+              print(f"Patched and verified: {path}")
+          PY
       - name: Analyze app source
         run: flutter analyze lib --no-fatal-infos
       - name: Build release APK
