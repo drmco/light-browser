@@ -595,12 +595,6 @@ class _ThemeStudioState extends State<ThemeStudio> {
             title: const Text('Glass / transparency effect'),
             subtitle: const Text('Uses translucent panels where supported.'),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: value.animations,
-            onChanged: (v) => update(value.copyWith(animations: v)),
-            title: const Text('Interface animations'),
-          ),
           const Divider(height: 28),
           const _SectionTitle('LAYOUT'),
           _ChoiceSetting(title: 'Toolbar position', value: value.toolbarPosition,
@@ -610,9 +604,9 @@ class _ThemeStudioState extends State<ThemeStudio> {
             options: const ['Top', 'Bottom', 'Left', 'Right', 'Hidden'],
             onChanged: (v) => update(value.copyWith(tabPosition: v))),
           const SizedBox(height: 16),
-          const Text('Changes save automatically on this device. '
-              'Advanced drag-and-drop panel layouts, custom wallpapers, CSS-like styling, '
-              'and theme import/export still need their dedicated implementation.',
+          const Text('Colors, panel surfaces, corner radius, and the glass preview save automatically on this device. '
+              'The full Linux-style editor for draggable panels, toolbar and tab placement, custom wallpapers, '
+              'CSS-like styling, animations, and theme import/export is not implemented yet.',
             style: TextStyle(color: Colors.white60, height: 1.5)),
         ],
       ),
