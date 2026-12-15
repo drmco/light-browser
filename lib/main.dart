@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -508,12 +507,15 @@ class _ThemeStudioState extends State<ThemeStudio> {
       case 'Liquid glass':
         update(value.copyWith(accent: 0xFF9DB8D0, background: 0xFF080D14,
           surface: 0xAA172330, radius: 24, glass: true));
+        break;
       case 'Midnight':
         update(value.copyWith(accent: 0xFF8FA8C4, background: 0xFF07090D,
           surface: 0xFF11151D, radius: 12, glass: false));
+        break;
       case 'Frost':
         update(value.copyWith(accent: 0xFFB5D7E8, background: 0xFF101820,
           surface: 0xCC263747, radius: 20, glass: true));
+        break;
     }
   }
 
