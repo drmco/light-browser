@@ -56,6 +56,7 @@ class LightApp extends StatefulWidget {
 
 class _LightAppState extends State<LightApp> {
   LightTheme settings = const LightTheme();
+  bool blockThirdPartyCookies = true;
 
   @override
   void initState() {
@@ -78,6 +79,7 @@ class _LightAppState extends State<LightApp> {
         tabPosition: p.getString('theme.tabs') ?? settings.tabPosition,
         fontScale: p.getDouble('theme.fontScale') ?? settings.fontScale,
       );
+      blockThirdPartyCookies = p.getBool('privacy.blockThirdPartyCookies') ?? true;
     });
   }
 
@@ -115,6 +117,12 @@ class _LightAppState extends State<LightApp> {
       home: BrowserHome(
         themeSettings: settings,
         onThemeChanged: _saveTheme,
+        blockThirdPartyCookies: blockThirdPartyCookies,
+        onBlockThirdPartyCookiesChanged: (v) async {
+          final p = await SharedPreferences.getInstance();
+          await p.setBool('privacy.blockThirdPartyCookies', v);
+          if (mounted) setState(() => blockThirdPartyCookies = v);
+        },
       ),
     );
   }
@@ -125,10 +133,14 @@ class BrowserHome extends StatefulWidget {
     super.key,
     required this.themeSettings,
     required this.onThemeChanged,
+    required this.blockThirdPartyCookies,
+    required this.onBlockThirdPartyCookiesChanged,
   });
 
   final LightTheme themeSettings;
   final ValueChanged<LightTheme> onThemeChanged;
+  final bool blockThirdPartyCookies;
+  final ValueChanged<bool> onBlockThirdPartyCookiesChanged;
 
   @override
   State<BrowserHome> createState() => _BrowserHomeState();
@@ -191,7 +203,10 @@ class _BrowserHomeState extends State<BrowserHome> {
 
   void openSettings() {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => const LightSettings(),
+      builder: (_) => LightSettings(
+        blockThirdPartyCookies: widget.blockThirdPartyCookies,
+        onBlockThirdPartyCookiesChanged: widget.onBlockThirdPartyCookiesChanged,
+      ),
     ));
   }
 
@@ -275,7 +290,7 @@ class _BrowserHomeState extends State<BrowserHome> {
                 supportZoom: true,
                 builtInZoomControls: false,
                 displayZoomControls: false,
-                thirdPartyCookiesEnabled: false,
+                thirdPartyCookiesEnabled: !widget.blockThirdPartyCookies,
                 mediaPlaybackRequiresUserGesture: true,
                 allowsBackForwardNavigationGestures: true,
                 useShouldOverrideUrlLoading: true,
@@ -422,17 +437,15 @@ class _HomeAction extends StatelessWidget {
   );
 }
 
-class LightSettings extends StatefulWidget {
-  const LightSettings({super.key});
+class LightSettings extends StatelessWidget {
+  const LightSettings({
+    super.key,
+    required this.blockThirdPartyCookies,
+    required this.onBlockThirdPartyCookiesChanged,
+  });
 
-  @override
-  State<LightSettings> createState() => _LightSettingsState();
-}
-
-class _LightSettingsState extends State<LightSettings> {
-  bool blockThirdPartyCookies = true;
-  bool askBeforeDownloads = true;
-  bool restoreTabs = true;
+  final bool blockThirdPartyCookies;
+  final ValueChanged<bool> onBlockThirdPartyCookiesChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -441,37 +454,28 @@ class _LightSettingsState extends State<LightSettings> {
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const _SectionTitle('GENERAL'),
+          const _SectionTitle('SEARCH'),
           const ListTile(
             leading: Icon(Icons.search_rounded),
             title: Text('LIGHT Search'),
-            subtitle: Text('Independent search index is not connected yet. '
-                'Searches are not redirected to DuckDuckGo or another provider.'),
+            subtitle: Text('Our independent search index is not connected yet. '
+                'Typed searches are not sent to DuckDuckGo or another provider.'),
           ),
           const Divider(),
           const _SectionTitle('PRIVACY'),
           SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             value: blockThirdPartyCookies,
-            onChanged: (v) => setState(() => blockThirdPartyCookies = v),
+            onChanged: onBlockThirdPartyCookiesChanged,
             title: const Text('Block third-party cookies'),
-            subtitle: const Text('Reduces cross-site tracking.'),
-          ),
-          SwitchListTile(
-            value: askBeforeDownloads,
-            onChanged: (v) => setState(() => askBeforeDownloads = v),
-            title: const Text('Ask before downloads'),
+            subtitle: const Text('Applied to newly opened pages.'),
           ),
           const Divider(),
-          const _SectionTitle('BROWSING'),
-          SwitchListTile(
-            value: restoreTabs,
-            onChanged: (v) => setState(() => restoreTabs = v),
-            title: const Text('Restore tabs on launch'),
-          ),
+          const _SectionTitle('ABOUT'),
           const ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('About LIGHT'),
-            subtitle: Text('Early development build. Some browser services are not implemented yet.'),
+            title: Text('LIGHT Browser'),
+            subtitle: Text('Early development build. Browser features are still being implemented.'),
           ),
         ],
       ),
