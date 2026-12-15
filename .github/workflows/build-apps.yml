@@ -18,7 +18,7 @@ jobs:
     name: Android APK (phone, tablet and TV)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -67,7 +67,7 @@ jobs:
         run: flutter analyze lib --no-fatal-infos
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm,android-arm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: LIGHT-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
