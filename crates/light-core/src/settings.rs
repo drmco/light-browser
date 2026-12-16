@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum SearchEngine {
-    DuckDuckGo,
+    Light,
     Google,
     Bing,
     Brave,
@@ -14,7 +14,7 @@ pub enum SearchEngine {
 
 impl Default for SearchEngine {
     fn default() -> Self {
-        Self::DuckDuckGo
+        Self::Light
     }
 }
 
