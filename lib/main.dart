@@ -193,7 +193,7 @@ class _BrowserHomeState extends State<BrowserHome> {
   }
 
   void openThemes() {
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute<void>(
       builder: (_) => ThemeStudio(
         initial: widget.themeSettings,
         onChanged: widget.onThemeChanged,
@@ -202,7 +202,7 @@ class _BrowserHomeState extends State<BrowserHome> {
   }
 
   void openSettings() {
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute<void>(
       builder: (_) => LightSettings(
         blockThirdPartyCookies: widget.blockThirdPartyCookies,
         onBlockThirdPartyCookiesChanged: widget.onBlockThirdPartyCookiesChanged,
@@ -283,7 +283,6 @@ class _BrowserHomeState extends State<BrowserHome> {
               onSettings: openSettings,
             )
           : InAppWebView(
-              key: ValueKey(pageUrl),
               initialUrlRequest: URLRequest(url: WebUri(pageUrl!)),
               initialSettings: InAppWebViewSettings(
                 javaScriptEnabled: true,
