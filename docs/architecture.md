@@ -11,15 +11,12 @@ Rust owns browser-independent state and policy: profiles, tab metadata, bookmark
 ## Platform shells
 Each target owns lifecycle, input, storage integration, notifications, downloads, and operating-system permissions. TV is a distinct Android product flavor with focus-first navigation and no touch-only controls.
 
-## Browser engine gate
-Servo is the candidate engine, not an assumed capability. Before committing to it, a proof-of-integration must establish:
-1. Android arm64 build and render a real page.
-2. Windows x64 build and render a real page.
-3. Navigation, cookies, storage, downloads, media, permissions, and accessibility behavior.
-4. Measured idle and multi-tab memory on the target tablet and a Windows machine.
-5. Extension API compatibility limits documented honestly.
+## Browser engine
+LIGHT uses the platform-provided Chromium embedder rather than bundling a second Chromium runtime:
+- Android and Android TV: Android System WebView (Chromium-based, updated by the device provider).
+- Windows: Microsoft Edge WebView2 Runtime (Chromium-based).
 
-If Servo cannot meet the required web compatibility or platform integration, the engine decision must be revisited rather than hiding the gap behind mock UI.
+This avoids shipping a full standalone browser engine inside the app and keeps the application package smaller. It does not make web pages memory-free: Chromium renderers, JavaScript, media, and page content still consume RAM. The browser shell must keep only one active page view for now, avoid creating hidden WebViews, release views when leaving a page, and later add lazy-loaded/suspended background tabs. Memory must be measured on real target devices before publishing any RAM claim. WebView is not the full Chrome desktop product and does not provide Chrome extensions automatically.
 
 ## Customization system
 The core stores a versioned layout tree and theme tokens. Platform shells render only supported capabilities. Layouts are validated for duplicate IDs, invalid dimensions, unsupported components, and version compatibility before import. Themes are data, not arbitrary executable code.
