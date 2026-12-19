@@ -153,6 +153,8 @@ class BrowserHome extends StatefulWidget {
     required this.onThemeChanged,
     required this.blockThirdPartyCookies,
     required this.onBlockThirdPartyCookiesChanged,
+    required this.themeSettings,
+    required this.onThemeChanged,
   });
 
   final LightTheme themeSettings;
@@ -224,6 +226,8 @@ class _BrowserHomeState extends State<BrowserHome> {
       builder: (_) => LightSettings(
         blockThirdPartyCookies: widget.blockThirdPartyCookies,
         onBlockThirdPartyCookiesChanged: widget.onBlockThirdPartyCookiesChanged,
+        themeSettings: widget.themeSettings,
+        onThemeChanged: widget.onThemeChanged,
       ),
     ));
   }
@@ -475,6 +479,8 @@ class LightSettings extends StatelessWidget {
 
   final bool blockThirdPartyCookies;
   final ValueChanged<bool> onBlockThirdPartyCookiesChanged;
+  final LightTheme themeSettings;
+  final ValueChanged<LightTheme> onThemeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -503,10 +509,10 @@ class LightSettings extends StatelessWidget {
           const _SectionTitle('BROWSING'),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            value: false,
-            onChanged: (_) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalPage(title: 'Desktop mode', body: 'Desktop mode is configured per website in this development build.'))),
+            value: themeSettings.desktopMode,
+            onChanged: (v) => onThemeChanged(themeSettings.copyWith(desktopMode: v)),
             title: const Text('Desktop site mode'),
-            subtitle: const Text('Desktop viewport and user-agent support is being tested.'),
+            subtitle: const Text('Requests desktop layouts on supported websites.'),
           ),
           const _SectionTitle('LEGAL'),
           ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Privacy policy'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalPage(title: 'Privacy policy', body: 'LIGHT stores browser settings and theme choices on this device. Websites you visit receive the network and browser information needed to serve their pages. LIGHT Search and account synchronization are not active in this build. No browsing history is sold. This development policy must be reviewed and updated before public release.')))),
