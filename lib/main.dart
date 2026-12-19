@@ -72,6 +72,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               return Tile(item['title'] ?? 'Custom', Color(p.accent), () {
                 if (item['type'] == 'Link') {
                   final target = item['value'] ?? '';
+                  address.text = target;
                   widget.onTap('Search');
                 } else {
                   showDialog(context: context, builder: (_) => AlertDialog(title: Text(item['title'] ?? 'Note'), content: Text(item['value'] ?? '')));
