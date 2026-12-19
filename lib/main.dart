@@ -28,8 +28,101 @@ Future<void> addWidget()async{final a=TextEditingController(),b=TextEditingContr
 @override void dispose(){address.dispose();super.dispose();}
 @override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:Color(p.surface),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.arrow_forward)))))]),actions:[IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop),onWebViewCreated:(v)=>web=v,onLoadStart:(v,u){if(mounted)setState(()=>{busy=true,address.text=u?.toString()??address.text});},onLoadStop:(v,u){if(mounted)setState(()=>{busy=false,address.text=u?.toString()??address.text});},onProgressChanged:(v,n){if(mounted)setState(()=>busy=n<100);} ))]),bottomNavigationBar:url==null?null:SafeArea(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[IconButton(onPressed:()=>web?.goBack(),icon:const Icon(Icons.arrow_back)),IconButton(onPressed:()=>web?.goForward(),icon:const Icon(Icons.arrow_forward)),IconButton(onPressed:()=>setState(()=>url=null),icon:const Icon(Icons.home)),IconButton(onPressed:()=>web?.reload(),icon:const Icon(Icons.refresh))])));}}
 class Home extends StatefulWidget{const Home({super.key,required this.p,required this.onTap,required this.onAdd,required this.onWallpaper,this.notice});final P p;final Future<void> Function(String) onTap;final VoidCallback onAdd,onWallpaper;final String? notice;@override State<Home> createState()=>_HomeState();}
-class _HomeState extends State<Home> with SingleTickerProviderStateMixin{late final a=AnimationController(vsync:this,duration:const Duration(seconds:18))..repeat();@override void dispose(){a.dispose();super.dispose();}@override Widget build(BuildContext c){final p=widget.p;final colors=wallColors(p.wallpaper);return AnimatedBuilder(animation:a,builder:(_,__)=>Stack(fit:StackFit.expand,children:[if(p.custom.isNotEmpty&&File(p.custom).existsSync())Image.file(File(p.custom),fit:BoxFit.cover)else if(p.live)CustomPaint(painter:LivePaint(colors,a.value))else DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:colors))),Container(color:Colors.black.withValues(alpha:.3)),SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[Row(children:[Text('LIGHT',style:TextStyle(fontSize:35,fontWeight:FontWeight.w900,letterSpacing:7,color:Color(p.accent))),const Spacer(),IconButton(onPressed:widget.onWallpaper,icon:const Icon(Icons.wallpaper)),IconButton(onPressed:()=>widget.onTap('Themes'),icon:const Icon(Icons.tune))]),const Text('A quieter way to browse.',style:TextStyle(color:Colors.white70)),if(widget.notice!=null)Padding(padding:const EdgeInsets.all(12),child:Text(widget.notice!)),const SizedBox(height:20),Row(children:[const Text('YOUR SPACE',style:TextStyle(letterSpacing:2,fontSize:11)),const Spacer(),TextButton.icon(onPressed:widget.onAdd,icon:const Icon(Icons.add),label:const Text('Add widget'))]),GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:150,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:1.1),itemCount:p.widgets.length+p.customWidgets.length,itemBuilder:(c,i){if(i<p.widgets.length){final s=p.widgets[i];return Tile(s,Color(p.accent),()=>widget.onTap(s));}final x=p.customWidgets[i-p.widgets.length];return Tile(x['title']??'Custom',Color(p.accent),(){if(x['type']=='Link'){final value=x['value']??'';widget.onTap('Search');}else{showDialog(context:c,builder:(_)=>AlertDialog(title:Text(x['title']??'Note'),content:Text(x['value']??'')));}},icon:x['type']=='Link'?Icons.link:Icons.sticky_note_2);}),const SizedBox(height:22),const Text('CHROMIUM ENGINE',style:TextStyle(letterSpacing:2,fontSize:11,color:Colors.white70)),const Text('LIGHT is the browser interface. Pages use Android System WebView, the Chromium-based engine provided by Android.',style:TextStyle(color:Colors.white70,height:1.5))]))])));}}
-class Tile extends StatelessWidget{const Tile(this.name,this.accent,this.onTap,{super.key,this.icon});final String name;final Color accent;final VoidCallback onTap;final IconData? icon;@override Widget build(BuildContext c){const m={'Clock':Icons.schedule,'Search':Icons.search,'Bookmarks':Icons.bookmark_outline,'History':Icons.history,'Downloads':Icons.download_outlined,'Extensions':Icons.extension_outlined,'Notes':Icons.sticky_note_2_outlined,'Weather':Icons.cloud_outlined,'Themes':Icons.palette_outlined,'Settings':Icons.settings_outlined};return Material(color:const Color(0xAA14202C),borderRadius:BorderRadius.circular(20),child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(20),child:Padding(padding:const EdgeInsets.all(13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon??m[name]??Icons.widgets_outlined,color:accent),const Spacer(),if(name=='Clock')StreamBuilder<DateTime>(stream:Stream.periodic(const Duration(seconds:1),(_)=>DateTime.now()),builder:(c,s)=>Text(TimeOfDay.fromDateTime(s.data??DateTime.now()).format(c))),Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w600))])));}}
+class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
+  @override void dispose() { a.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    final p = widget.p;
+    final colors = wallColors(p.wallpaper);
+    return AnimatedBuilder(animation: a, builder: (context, child) {
+      return Stack(fit: StackFit.expand, children: [
+        if (p.custom.isNotEmpty && File(p.custom).existsSync())
+          Image.file(File(p.custom), fit: BoxFit.cover)
+        else if (p.live)
+          CustomPaint(painter: LivePaint(colors, a.value))
+        else
+          DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: colors))),
+        Container(color: Colors.black.withValues(alpha: .3)),
+        SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+          Row(children: [
+            Text('LIGHT', style: TextStyle(fontSize: 35, fontWeight: FontWeight.w900, letterSpacing: 7, color: Color(p.accent))),
+            const Spacer(),
+            IconButton(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper)),
+            IconButton(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune)),
+          ]),
+          const Text('A quieter way to browse.', style: TextStyle(color: Colors.white70)),
+          if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
+          const SizedBox(height: 20),
+          Row(children: [
+            const Text('YOUR SPACE', style: TextStyle(letterSpacing: 2, fontSize: 11)),
+            const Spacer(),
+            TextButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add), label: const Text('Add widget')),
+          ]),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 150, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.1),
+            itemCount: p.widgets.length + p.customWidgets.length,
+            itemBuilder: (context, i) {
+              if (i < p.widgets.length) {
+                final name = p.widgets[i];
+                return Tile(name, Color(p.accent), () => widget.onTap(name));
+              }
+              final item = p.customWidgets[i - p.widgets.length];
+              return Tile(item['title'] ?? 'Custom', Color(p.accent), () {
+                if (item['type'] == 'Link') {
+                  final target = item['value'] ?? '';
+                  widget.onTap('Search');
+                } else {
+                  showDialog(context: context, builder: (_) => AlertDialog(title: Text(item['title'] ?? 'Note'), content: Text(item['value'] ?? '')));
+                }
+              }, icon: item['type'] == 'Link' ? Icons.link : Icons.sticky_note_2);
+            },
+          ),
+          const SizedBox(height: 22),
+          const Text('CHROMIUM ENGINE', style: TextStyle(letterSpacing: 2, fontSize: 11, color: Colors.white70)),
+          const Text('LIGHT is the browser interface. Pages use Android System WebView, the Chromium-based engine provided by Android.', style: TextStyle(color: Colors.white70, height: 1.5)),
+        ])),
+      ]);
+    });
+  }
+}
+class Tile extends StatelessWidget {
+  const Tile(this.name, this.accent, this.onTap, {super.key, this.icon});
+  final String name;
+  final Color accent;
+  final VoidCallback onTap;
+  final IconData? icon;
+  @override Widget build(BuildContext context) {
+    const icons = {
+      'Clock': Icons.schedule, 'Search': Icons.search, 'Bookmarks': Icons.bookmark_outline,
+      'History': Icons.history, 'Downloads': Icons.download_outlined, 'Extensions': Icons.extension_outlined,
+      'Notes': Icons.sticky_note_2_outlined, 'Weather': Icons.cloud_outlined,
+      'Themes': Icons.palette_outlined, 'Settings': Icons.settings_outlined,
+    };
+    return Material(
+      color: const Color(0xAA14202C),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: accent),
+            const Spacer(),
+            if (name == 'Clock')
+              StreamBuilder<DateTime>(
+                stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
+                builder: (context, snapshot) => Text(TimeOfDay.fromDateTime(snapshot.data ?? DateTime.now()).format(context)),
+              ),
+            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
 List<Color> wallColors(String n)=>switch(n){'Dusk'=>[const Color(0xFF291B3D),const Color(0xFFB56C62)],'Deep ocean'=>[const Color(0xFF061B2A),const Color(0xFF126477)],'Mono'=>[const Color(0xFF050505),const Color(0xFF42464C)],'Dream'=>[const Color(0xFF182E4A),const Color(0xFF766A9B)],_=>[const Color(0xFF071B2B),const Color(0xFF167D83),const Color(0xFF151B39)]};
 class LivePaint extends CustomPainter{LivePaint(this.colors,this.t);final List<Color> colors;final double t;@override void paint(Canvas c,Size s){final r=Offset.zero&s;c.drawRect(r,Paint()..shader=LinearGradient(colors:colors).createShader(r));for(int i=0;i<3;i++){final x=s.width*(.2+.6*(math.sin(t*6+i*2)+1)/2),y=s.height*(.2+.6*(math.cos(t*6+i*2)+1)/2),rad=s.shortestSide*.23,rect=Rect.fromCircle(center:Offset(x,y),radius:rad);c.drawCircle(Offset(x,y),rad,Paint()..shader=RadialGradient(colors:[colors[i%colors.length].withValues(alpha:.4),Colors.transparent]).createShader(rect));}}@override bool shouldRepaint(covariant LivePaint o)=>o.t!=t;}
 class ThemeStudio extends StatefulWidget{const ThemeStudio({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<ThemeStudio> createState()=>_ThemeState();}
