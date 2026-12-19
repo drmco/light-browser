@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:file_picker/file_picker.dart';
+import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -18,6 +20,9 @@ class LightTheme {
     this.toolbarPosition = 'Top',
     this.tabPosition = 'Top',
     this.fontScale = 1,
+    this.wallpaperPath = '',
+    this.fontFamily = 'Roboto',
+    this.desktopMode = false,
   });
 
   final int accent;
@@ -29,6 +34,9 @@ class LightTheme {
   final String toolbarPosition;
   final String tabPosition;
   final double fontScale;
+  final String wallpaperPath;
+  final String fontFamily;
+  final bool desktopMode;
 
   LightTheme copyWith({
     int? accent, int? background, int? surface, double? radius,
@@ -44,6 +52,9 @@ class LightTheme {
     toolbarPosition: toolbarPosition ?? this.toolbarPosition,
     tabPosition: tabPosition ?? this.tabPosition,
     fontScale: fontScale ?? this.fontScale,
+    wallpaperPath: wallpaperPath ?? this.wallpaperPath,
+    fontFamily: fontFamily ?? this.fontFamily,
+    desktopMode: desktopMode ?? this.desktopMode,
   );
 }
 
@@ -78,6 +89,9 @@ class _LightAppState extends State<LightApp> {
         toolbarPosition: p.getString('theme.toolbar') ?? settings.toolbarPosition,
         tabPosition: p.getString('theme.tabs') ?? settings.tabPosition,
         fontScale: p.getDouble('theme.fontScale') ?? settings.fontScale,
+        wallpaperPath: p.getString('theme.wallpaperPath') ?? '',
+        fontFamily: p.getString('theme.fontFamily') ?? 'Roboto',
+        desktopMode: p.getBool('browser.desktopMode') ?? false,
       );
       blockThirdPartyCookies = p.getBool('privacy.blockThirdPartyCookies') ?? true;
     });
@@ -94,6 +108,9 @@ class _LightAppState extends State<LightApp> {
     await p.setString('theme.toolbar', value.toolbarPosition);
     await p.setString('theme.tabs', value.tabPosition);
     await p.setDouble('theme.fontScale', value.fontScale);
+    await p.setString('theme.wallpaperPath', value.wallpaperPath);
+    await p.setString('theme.fontFamily', value.fontFamily);
+    await p.setBool('browser.desktopMode', value.desktopMode);
     if (mounted) setState(() => settings = value);
   }
 
@@ -113,6 +130,7 @@ class _LightAppState extends State<LightApp> {
         ),
         useMaterial3: true,
         visualDensity: VisualDensity.standard,
+        fontFamily: settings.fontFamily,
       ),
       home: BrowserHome(
         themeSettings: settings,
@@ -281,6 +299,7 @@ class _BrowserHomeState extends State<BrowserHome> {
               onSearch: navigate,
               onThemes: openThemes,
               onSettings: openSettings,
+              wallpaperPath: t.wallpaperPath,
             )
           : InAppWebView(
               initialUrlRequest: URLRequest(url: WebUri(pageUrl!)),
@@ -290,6 +309,9 @@ class _BrowserHomeState extends State<BrowserHome> {
                 builtInZoomControls: false,
                 displayZoomControls: false,
                 thirdPartyCookiesEnabled: !widget.blockThirdPartyCookies,
+                useWideViewPort: t.desktopMode,
+                loadWithOverviewMode: t.desktopMode,
+                userAgent: t.desktopMode ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' : null,
                 mediaPlaybackRequiresUserGesture: true,
                 allowsBackForwardNavigationGestures: true,
                 useShouldOverrideUrlLoading: true,
@@ -361,6 +383,7 @@ class _HomeSurface extends StatelessWidget {
     required this.onSearch,
     required this.onThemes,
     required this.onSettings,
+    required this.wallpaperPath,
   });
 
   final LightTheme themeSettings;
@@ -368,12 +391,18 @@ class _HomeSurface extends StatelessWidget {
   final ValueChanged<String> onSearch;
   final VoidCallback onThemes;
   final VoidCallback onSettings;
+  final String wallpaperPath;
 
   @override
   Widget build(BuildContext context) {
     final t = themeSettings;
     final accent = Color(t.accent);
-    return Center(
+    return Stack(fit: StackFit.expand, children: [
+      if (wallpaperPath.isNotEmpty && File(wallpaperPath).existsSync())
+        Image.file(File(wallpaperPath), fit: BoxFit.cover),
+      if (wallpaperPath.isNotEmpty)
+        Container(color: Colors.black.withValues(alpha: .48)),
+      Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Padding(
@@ -414,7 +443,8 @@ class _HomeSurface extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+    ]);
   }
 }
 
@@ -470,6 +500,17 @@ class LightSettings extends StatelessWidget {
             subtitle: const Text('Applied to newly opened pages.'),
           ),
           const Divider(),
+          const _SectionTitle('BROWSING'),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: false,
+            onChanged: (_) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalPage(title: 'Desktop mode', body: 'Desktop mode is configured per website in this development build.'))),
+            title: const Text('Desktop site mode'),
+            subtitle: const Text('Desktop viewport and user-agent support is being tested.'),
+          ),
+          const _SectionTitle('LEGAL'),
+          ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Privacy policy'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalPage(title: 'Privacy policy', body: 'LIGHT stores browser settings and theme choices on this device. Websites you visit receive the network and browser information needed to serve their pages. LIGHT Search and account synchronization are not active in this build. No browsing history is sold. This development policy must be reviewed and updated before public release.')))),
+          ListTile(leading: const Icon(Icons.gavel_outlined), title: const Text('Terms of use'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalPage(title: 'Terms of use', body: 'LIGHT is a development browser. Features may be incomplete and compatibility is not guaranteed. You are responsible for complying with applicable laws and third-party website terms. Imported files and extensions are not automatically verified. These draft terms require review before public release.')))),
           const _SectionTitle('ABOUT'),
           const ListTile(
             leading: Icon(Icons.info_outline),
@@ -585,6 +626,9 @@ class _ThemeStudioState extends State<ThemeStudio> {
             onSelected: (c) => update(value.copyWith(surface: c))),
           _SliderSetting(title: 'Corner radius', value: value.radius,
             min: 0, max: 32, onChanged: (v) => update(value.copyWith(radius: v))),
+          _ChoiceSetting(title: 'Interface font', value: value.fontFamily,
+            options: const ['Roboto', 'serif', 'monospace'],
+            onChanged: (v) => update(value.copyWith(fontFamily: v))),
           _SliderSetting(title: 'Font scale', value: value.fontScale,
             min: .85, max: 1.25, onChanged: (v) => update(value.copyWith(fontScale: v))),
           SwitchListTile(
@@ -595,6 +639,18 @@ class _ThemeStudioState extends State<ThemeStudio> {
             subtitle: const Text('Uses translucent panels where supported.'),
           ),
           const Divider(height: 28),
+          const _SectionTitle('WALLPAPER'),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final picked = await FilePicker.platform.pickFiles(type: FileType.image);
+              final path = picked?.files.single.path;
+              if (path != null) update(value.copyWith(wallpaperPath: path));
+            },
+            icon: const Icon(Icons.wallpaper_outlined),
+            label: const Text('Choose custom wallpaper'),
+          ),
+          if (value.wallpaperPath.isNotEmpty)
+            TextButton(onPressed: () => update(value.copyWith(wallpaperPath: '')), child: const Text('Remove wallpaper')),
           const _SectionTitle('LAYOUT'),
           _ChoiceSetting(title: 'Toolbar position', value: value.toolbarPosition,
             options: const ['Top', 'Bottom', 'Left', 'Right'],
@@ -603,7 +659,7 @@ class _ThemeStudioState extends State<ThemeStudio> {
             options: const ['Top', 'Bottom', 'Left', 'Right', 'Hidden'],
             onChanged: (v) => update(value.copyWith(tabPosition: v))),
           const SizedBox(height: 16),
-          const Text('Colors, panel surfaces, corner radius, and the glass preview save automatically on this device. '
+          const Text('Colors, panel surfaces, corner radius, font choice, wallpaper and the glass preview save automatically on this device. '
               'The full Linux-style editor for draggable panels, toolbar and tab placement, custom wallpapers, '
               'CSS-like styling, animations, and theme import/export is not implemented yet.',
             style: TextStyle(color: Colors.white60, height: 1.5)),
@@ -703,6 +759,22 @@ class _ChoiceSetting extends StatelessWidget {
             onSelected: (_) => onChanged(option),
           ),
       ]),
+    ]),
+  );
+}
+
+
+class LegalPage extends StatelessWidget {
+  const LegalPage({super.key, required this.title, required this.body});
+  final String title;
+  final String body;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: ListView(padding: const EdgeInsets.all(24), children: [
+      Text('LIGHT • DEVELOPMENT BUILD', style: Theme.of(context).textTheme.labelSmall),
+      const SizedBox(height: 18),
+      Text(body, style: const TextStyle(height: 1.7, fontSize: 15)),
     ]),
   );
 }
