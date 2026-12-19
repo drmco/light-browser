@@ -153,8 +153,6 @@ class BrowserHome extends StatefulWidget {
     required this.onThemeChanged,
     required this.blockThirdPartyCookies,
     required this.onBlockThirdPartyCookiesChanged,
-    required this.themeSettings,
-    required this.onThemeChanged,
   });
 
   final LightTheme themeSettings;
@@ -475,6 +473,8 @@ class LightSettings extends StatelessWidget {
     super.key,
     required this.blockThirdPartyCookies,
     required this.onBlockThirdPartyCookiesChanged,
+    required this.themeSettings,
+    required this.onThemeChanged,
   });
 
   final bool blockThirdPartyCookies;
