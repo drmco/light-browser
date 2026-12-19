@@ -1,21 +1,16 @@
 use serde::{Deserialize, Serialize};
 
 /// Search provider selection. Custom providers are represented by a validated URL template.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum SearchEngine {
+    #[default]
     Light,
     Google,
     Bing,
     Brave,
     Yahoo,
     Custom(String),
-}
-
-impl Default for SearchEngine {
-    fn default() -> Self {
-        Self::Light
-    }
 }
 
 /// Settings are deliberately local-first; account sync is an optional separate service.
