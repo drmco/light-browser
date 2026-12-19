@@ -45,10 +45,24 @@ jobs:
           EOF
       - name: Install Android API 36 and set compile SDK
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "platforms;android-36"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "Android sdkmanager not found under $ANDROID_HOME"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36"
           python3 - <<'PY'
           from pathlib import Path
+          path = Path("android/app/build.gradle.kts")
+          if not path.exists():
+              path = Path("android/app/build.gradle")
+          if not path.exists():
+              raise SystemExit("Generated Android app Gradle file not found")
+          source = path.read_text()
           updated = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
           updated = updated.replace("compileSdkVersion flutter.compileSdkVersion", "compileSdkVersion 36")
           if updated == source:
