@@ -49,17 +49,9 @@ jobs:
           sdkmanager --install "platforms;android-36"
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          path = Path("android/app/build.gradle.kts")
-          if not path.exists():
-              path = Path("android/app/build.gradle")
-          if not path.exists():
-              raise SystemExit("Generated Android app Gradle file not found")
-          source = path.read_text()
-          updated, count = re.subn(r"compileSdk\\s*=\\s*flutter\\.compileSdkVersion", "compileSdk = 36", source)
-          if count == 0:
-              updated, count = re.subn(r"compileSdkVersion\\s+flutter\\.compileSdkVersion", "compileSdkVersion 36", source)
-          if count == 0:
+          updated = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
+          updated = updated.replace("compileSdkVersion flutter.compileSdkVersion", "compileSdkVersion 36")
+          if updated == source:
               raise SystemExit("Could not locate Flutter compileSdk setting")
           path.write_text(updated)
           print(f"Set compileSdk 36 in {path}")
