@@ -28,6 +28,7 @@ pub struct BrowserSettings {
     pub https_only: bool,
     pub telemetry_enabled: bool,
     pub restore_last_session: bool,
+    pub desktop_mode: bool,
 }
 
 impl Default for BrowserSettings {
@@ -39,6 +40,7 @@ impl Default for BrowserSettings {
             https_only: false,
             telemetry_enabled: false,
             restore_last_session: true,
+            desktop_mode: false,
         }
     }
 }
