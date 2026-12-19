@@ -3,9 +3,13 @@
 
 pub mod layout;
 pub mod settings;
+pub mod theme;
+pub mod extensions;
 
 pub use layout::{LayoutNode, LayoutValidationError};
 pub use settings::{BrowserSettings, SearchEngine};
+pub use theme::{ThemeTokens, UiDensity};
+pub use extensions::{ExtensionRecord, ExtensionSource};
 
 #[cfg(test)]
 mod tests {
