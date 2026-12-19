@@ -41,7 +41,8 @@ class LightTheme {
   LightTheme copyWith({
     int? accent, int? background, int? surface, double? radius,
     bool? glass, bool? animations, String? toolbarPosition,
-    String? tabPosition, double? fontScale,
+    String? tabPosition, double? fontScale, String? wallpaperPath,
+    String? fontFamily, bool? desktopMode,
   }) => LightTheme(
     accent: accent ?? this.accent,
     background: background ?? this.background,
