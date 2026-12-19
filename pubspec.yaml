@@ -1,7 +1,7 @@
 name: light_browser
-description: LIGHT browser for Android, Android TV, and Windows.
+description: LIGHT browser for Android phones and tablets.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.1.0+2
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
