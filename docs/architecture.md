@@ -36,3 +36,13 @@ A target is releasable only after:
 - smoke tests on physical Android and Android TV devices, plus Windows;
 - memory and crash testing;
 - privacy and permission review.
+
+
+## Requested interface and feature boundaries
+- Entry screen direction: Apple-inspired translucent, restrained interface with a persistent navigation rail on wide screens and a compact bottom/side navigation pattern on phones. The supplied Reels screenshot is a layout reference for the rail and centered workspace, not an instruction to clone Instagram branding.
+- Theme data is defined in Rust (`ThemeTokens`): arbitrary hex color tokens, wallpaper URI, font family, corner radius, glass, animation, and density. Platform shells must implement the actual wallpaper/font pickers and color-wheel UI.
+- Desktop-site mode is a browser-shell capability and must be tested per engine. It is not equivalent to a desktop operating system.
+- Privacy and terms drafts live in `docs/privacy-policy.md` and `docs/terms-of-use.md`; they are not production legal documents until the operator, contact, actual data flows, and applicable law are reviewed.
+- Extension import/execution is not currently supported. Rust stores validated extension metadata only. Chromium and Firefox extensions use different APIs; broad compatibility requires a dedicated, permissioned extension runtime and cannot be promised for Android WebView.
+- Chromium is not a revenue source by itself. Revenue would require a separate search distribution agreement or another disclosed business model. LIGHT must not inject ads into pages or sell browsing history.
+- Rust owns shared models and policy. The UI and platform browser engine remain native/platform-specific; claiming the entire product is written in Rust would be inaccurate.
