@@ -10,8 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/services.dart';
+import 'light_cloud.dart';
 
-void main(){WidgetsFlutterBinding.ensureInitialized();runApp(const LightApp());}
+Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); await initializeLightCloud(); runApp(const LightApp()); }
 class P{
  int accent=0xFFB7D8F2,background=0xFF080D14,surface=0xFF172330;
  String wallpaper='Aurora',custom='',video='',font='Roboto';bool live=false,desktop=false;
