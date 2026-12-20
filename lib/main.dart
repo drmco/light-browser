@@ -361,17 +361,18 @@ class _ThemeState extends State<ThemeStudio> {
                 key: ValueKey(name),
                 value: true,
                 title: Text(name),
-                onChanged: (on) { if (!on) v.widgets.remove(name); else if (!v.widgets.contains(name)) v.widgets.add(name); save(); },
-              ),
-            for (final name in ['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'].where((name) => !v.widgets.contains(name)))
-              SwitchListTile(
-                key: ValueKey(name),
-                value: false,
-                title: Text(name),
-                onChanged: (on) { if (on) v.widgets.add(name); save(); },
+                onChanged: (on) { if (!on) v.widgets.remove(name); save(); },
               ),
           ],
         ),
+        ...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings']
+          .where((name) => !v.widgets.contains(name))
+          .map((name) => SwitchListTile(
+            key: ValueKey('disabled-$name'),
+            value: false,
+            title: Text(name),
+            onChanged: (on) { if (on) v.widgets.add(name); save(); },
+          )),
         DropdownButtonFormField<String>(
           value: v.font,
           decoration: const InputDecoration(labelText: 'Font'),
