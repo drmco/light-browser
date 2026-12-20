@@ -370,8 +370,29 @@ class SavedDownloads extends StatefulWidget{
 }
 class _SavedDownloadsState extends State<SavedDownloads>{
  late List<Map<String,String>> items;
- @override void initState(){super.initState();items=widget.items.map((e)=>Map<String,String>.from(e)).toList();}
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Downloads')),body:items.isEmpty?const Center(child:Text('No downloads yet.')):ListView.builder(itemCount:items.length,itemBuilder:(c,i){final item=items[i];return ListTile(leading:const Icon(Icons.download_done_outlined),title:Text(item['name']??'Download',maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text('Saved to Android Downloads • '+(item['date']??''),maxLines:1,overflow:TextOverflow.ellipsis),onTap:()=>widget.onOpen(item),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await widget.onRemove(item);if(mounted)setState(()=>items.removeWhere((e)=>e['id']==item['id']));}));}));
+ bool refreshing=false;
+ @override void initState(){super.initState();items=widget.items.map((e)=>Map<String,String>.from(e)).toList();refreshStatuses();}
+ Future<void> refreshStatuses()async{
+  if(refreshing)return;
+  refreshing=true;
+  for(final item in items){
+   final id=int.tryParse(item['id']??'');
+   if(id==null)continue;
+   try{
+    final data=await const MethodChannel('light/download').invokeMapMethod<String,dynamic>('status',{'id':id});
+    if(data!=null){
+     item['status']=(data['status']??'Unknown').toString();
+     item['downloaded']=(data['downloaded']??0).toString();
+     item['total']=(data['total']??-1).toString();
+     item['reason']=(data['reason']??0).toString();
+    }
+   }catch(_){item['status']='Status unavailable';}
+  }
+  refreshing=false;
+  if(mounted)setState((){});
+ }
+ String sizeLabel(String raw){final n=int.tryParse(raw)??0;if(n<1024)return '$n B';if(n<1048576)return '${(n/1024).toStringAsFixed(1)} KB';return '${(n/1048576).toStringAsFixed(1)} MB';}
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Downloads'),actions:[IconButton(onPressed:refreshStatuses,tooltip:'Refresh download status',icon:const Icon(Icons.refresh))]),body:items.isEmpty?const Center(child:Text('No downloads yet.')):ListView.builder(itemCount:items.length,itemBuilder:(c,i){final item=items[i];final status=item['status']??'Tap refresh for status';final downloaded=int.tryParse(item['downloaded']??'0')??0;final total=int.tryParse(item['total']??'-1')??-1;final progress=total>0?(downloaded/total).clamp(0.0,1.0):null;return ListTile(leading:Icon(status=='Completed'?Icons.download_done_outlined:status=='Failed'?Icons.error_outline:Icons.downloading),title:Text(item['name']??'Download',maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(status+(total>0?' • ${sizeLabel(item['downloaded']??'0')} / ${sizeLabel(item['total']??'0')}':''),maxLines:2,overflow:TextOverflow.ellipsis),if(progress!=null)Padding(padding:const EdgeInsets.only(top:5),child:LinearProgressIndicator(value:progress,minHeight:3)),if(status=='Failed')Text('Android download error code: ${item['reason']??'unknown'}',style:Theme.of(c).textTheme.bodySmall)]),isThreeLine:progress!=null||status=='Failed',onTap:()=>widget.onOpen(item),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await widget.onRemove(item);if(mounted)setState(()=>items.removeWhere((e)=>e['id']==item['id']));}));}));
 }
 class PolicyPage extends StatelessWidget{
  const PolicyPage({super.key,required this.privacy});final bool privacy;
