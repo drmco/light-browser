@@ -211,9 +211,181 @@ class Tile extends StatelessWidget {
 }
 List<Color> wallColors(String n)=>switch(n){'Nebula'=>[const Color(0xFF090D25),const Color(0xFF4D326F),const Color(0xFF111B3B)],'Glass tide'=>[const Color(0xFF082A3A),const Color(0xFF287C89),const Color(0xFF091A31)],'Solar'=>[const Color(0xFF341A32),const Color(0xFFB45D4E),const Color(0xFF202A46)],'Nocturne'=>[const Color(0xFF050913),const Color(0xFF17263D),const Color(0xFF090D19)],'Afterglow'=>[const Color(0xFF40223F),const Color(0xFFD47A68),const Color(0xFF202D4A)],'Dusk'=>[const Color(0xFF291B3D),const Color(0xFFB56C62)],'Deep ocean'=>[const Color(0xFF061B2A),const Color(0xFF126477)],'Mono'=>[const Color(0xFF050505),const Color(0xFF42464C)],'Dream'=>[const Color(0xFF182E4A),const Color(0xFF766A9B)],_=>[const Color(0xFF071B2B),const Color(0xFF167D83),const Color(0xFF151B39)]};
 class LivePaint extends CustomPainter{LivePaint(this.colors,this.t);final List<Color> colors;final double t;@override void paint(Canvas c,Size s){final r=Offset.zero&s;c.drawRect(r,Paint()..shader=LinearGradient(colors:colors).createShader(r));for(int i=0;i<3;i++){final x=s.width*(.2+.6*(math.sin(t*6+i*2)+1)/2),y=s.height*(.2+.6*(math.cos(t*6+i*2)+1)/2),rad=s.shortestSide*.23,rect=Rect.fromCircle(center:Offset(x,y),radius:rad);c.drawCircle(Offset(x,y),rad,Paint()..shader=RadialGradient(colors:[colors[i%colors.length].withValues(alpha:.4),Colors.transparent]).createShader(rect));}}@override bool shouldRepaint(covariant LivePaint o)=>o.t!=t;}
-class ThemeStudio extends StatefulWidget{const ThemeStudio({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<ThemeStudio> createState()=>_ThemeState();}
-class _ThemeState extends State<ThemeStudio>{late P v=widget.p.copy();Future<void> save()async{await widget.onSave(v.copy());if(mounted)setState((){});}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Theme Studio')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('COLOUR WHEEL',style:TextStyle(letterSpacing:2)),Center(child:HueWheel(color:Color(v.accent),onChanged:(x){v.accent=x;save();})),TextField(key:ValueKey(v.accent),controller:TextEditingController(text:'#${(v.accent&0xFFFFFF).toRadixString(16).padLeft(6,'0').toUpperCase()}'),decoration:const InputDecoration(labelText:'Accent HEX colour'),onSubmitted:(s){final x=int.tryParse(s.replaceAll('#',''),radix:16);if(x!=null&&x<=0xFFFFFF){v.accent=0xFF000000|x;save();}}),
-const SizedBox(height:8),const Text('ACCENT OPACITY'),Slider(value:((v.accent>>24)&255).toDouble().clamp(40,255),min:40,max:255,onChanged:(x){v.accent=(v.accent&0xFFFFFF)|(x.round()<<24);save();}),const SizedBox(height:18),const Text('HOMEPAGE WIDGETS'),...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'].map((s)=>SwitchListTile(value:v.widgets.contains(s),title:Text(s),onChanged:(on){on?v.widgets.add(s):v.widgets.remove(s);save();})),DropdownButtonFormField<String>(value:v.font,decoration:const InputDecoration(labelText:'Font'),items:['Roboto','serif','monospace'].map((s)=>DropdownMenuItem(value:s,child:Text(s))).toList(),onChanged:(s){v.font=s??'Roboto';save();}),OutlinedButton(onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:v,onSave:widget.onSave))),child:const Text('Wallpaper library'))]));}
+class ThemeStudio extends StatefulWidget {
+  const ThemeStudio({super.key, required this.p, required this.onSave});
+  final P p;
+  final Future<void> Function(P) onSave;
+  @override
+  State<ThemeStudio> createState() => _ThemeState();
+}
+
+class _ThemeState extends State<ThemeStudio> {
+  late P v = widget.p.copy();
+  bool busy = false;
+
+  Future<void> save() async {
+    await widget.onSave(v.copy());
+    if (mounted) setState(() {});
+  }
+
+  int channel(int shift) => (v.accent >> shift) & 255;
+
+  Future<void> exportTheme() async {
+    final data = <String, dynamic>{
+      'format': 'light-theme',
+      'version': 1,
+      'accent': v.accent,
+      'background': v.background,
+      'surface': v.surface,
+      'font': v.font,
+      'wallpaper': v.wallpaper,
+      'live': v.live,
+      'desktop': v.desktop,
+      'widgets': v.widgets,
+      'customWidgets': v.customWidgets,
+    };
+    try {
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export LIGHT theme',
+        fileName: 'light-theme.json',
+        bytes: Uint8List.fromList(utf8.encode(const JsonEncoder.withIndent('  ').convert(data))),
+      );
+      if (mounted && path != null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Theme export saved.')));
+      }
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not export theme.')));
+    }
+  }
+
+  Future<void> importTheme() async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
+      final bytes = picked?.files.single.bytes;
+      if (bytes == null) return;
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is! Map || decoded['format'] != 'light-theme' || decoded['version'] != 1) {
+        throw const FormatException('Unsupported theme file');
+      }
+      final next = widget.p.copy();
+      int readColor(String key, int fallback) {
+        final value = decoded[key];
+        return value is int && value >= 0 && value <= 0xFFFFFFFF ? value : fallback;
+      }
+      next.accent = readColor('accent', next.accent);
+      next.background = readColor('background', next.background);
+      next.surface = readColor('surface', next.surface);
+      final font = decoded['font'];
+      if (font is String && ['Roboto', 'serif', 'monospace'].contains(font)) next.font = font;
+      final wallpaper = decoded['wallpaper'];
+      const allowedWalls = ['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'];
+      if (wallpaper is String && allowedWalls.contains(wallpaper)) next.wallpaper = wallpaper;
+      if (decoded['live'] is bool) next.live = decoded['live'] as bool;
+      if (decoded['desktop'] is bool) next.desktop = decoded['desktop'] as bool;
+      final widgets = decoded['widgets'];
+      const allowedWidgets = ['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'];
+      if (widgets is List && widgets.every((e) => e is String && allowedWidgets.contains(e))) {
+        next.widgets = widgets.cast<String>().toSet().toList();
+      }
+      final custom = decoded['customWidgets'];
+      if (custom is List && custom.length <= 30 && custom.every((e) => e is Map && e['title'] is String && e['value'] is String && ['Link','Note'].contains(e['type']))) {
+        next.customWidgets = custom.map((e) => Map<String, String>.from(e as Map)).toList();
+      }
+      v = next;
+      await widget.onSave(v.copy());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Theme imported.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid or unsupported LIGHT theme file.')));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Theme Studio'),
+      actions: [
+        IconButton(tooltip: 'Import theme', onPressed: busy ? null : importTheme, icon: const Icon(Icons.file_open)),
+        IconButton(tooltip: 'Export theme', onPressed: busy ? null : exportTheme, icon: const Icon(Icons.ios_share)),
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        const Text('COLOUR WHEEL', style: TextStyle(letterSpacing: 2)),
+        Center(child: HueWheel(color: Color(v.accent), onChanged: (x) { v.accent = (channel(24) << 24) | (x & 0xFFFFFF); save(); })),
+        TextField(
+          key: ValueKey('hex-${v.accent}'),
+          controller: TextEditingController(text: '#${(v.accent & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'),
+          decoration: const InputDecoration(labelText: 'Accent HEX colour'),
+          onSubmitted: (s) {
+            final x = int.tryParse(s.trim().replaceAll('#', ''), radix: 16);
+            if (x != null && x <= 0xFFFFFF) { v.accent = (channel(24) << 24) | x; save(); }
+          },
+        ),
+        const SizedBox(height: 14),
+        const Text('RGB CONTROLS', style: TextStyle(letterSpacing: 2)),
+        for (final item in [(16, 'Red'), (8, 'Green'), (0, 'Blue')])
+          Row(children: [
+            SizedBox(width: 58, child: Text(item.$2)),
+            Expanded(child: Slider(
+              value: channel(item.$1).toDouble(), min: 0, max: 255, divisions: 255,
+              onChanged: (x) { v.accent = (v.accent & ~(255 << item.$1)) | (x.round() << item.$1); save(); },
+            )),
+            SizedBox(width: 34, child: Text('${channel(item.$1)}', textAlign: TextAlign.end)),
+          ]),
+        const SizedBox(height: 8),
+        const Text('ACCENT OPACITY'),
+        Slider(
+          value: channel(24).toDouble().clamp(40, 255), min: 40, max: 255, divisions: 215,
+          onChanged: (x) { v.accent = (v.accent & 0xFFFFFF) | (x.round() << 24); save(); },
+        ),
+        const SizedBox(height: 18),
+        const Text('HOMEPAGE WIDGETS  ·  DRAG TO REORDER', style: TextStyle(letterSpacing: 1.2)),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: true,
+          onReorder: (oldIndex, newIndex) {
+            if (newIndex > oldIndex) newIndex--;
+            final item = v.widgets.removeAt(oldIndex);
+            v.widgets.insert(newIndex, item);
+            save();
+          },
+          children: [
+            for (final name in v.widgets)
+              SwitchListTile(
+                key: ValueKey(name),
+                value: true,
+                title: Text(name),
+                onChanged: (on) { if (!on) v.widgets.remove(name); else if (!v.widgets.contains(name)) v.widgets.add(name); save(); },
+              ),
+            for (final name in ['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'].where((name) => !v.widgets.contains(name)))
+              SwitchListTile(
+                key: ValueKey(name),
+                value: false,
+                title: Text(name),
+                onChanged: (on) { if (on) v.widgets.add(name); save(); },
+              ),
+          ],
+        ),
+        DropdownButtonFormField<String>(
+          value: v.font,
+          decoration: const InputDecoration(labelText: 'Font'),
+          items: ['Roboto','serif','monospace'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+          onChanged: (s) { v.font = s ?? 'Roboto'; save(); },
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(onPressed: () => Navigator.push(c, MaterialPageRoute(builder: (_) => Wallpapers(p: v, onSave: widget.onSave))), child: const Text('Wallpaper library')),
+        OutlinedButton.icon(onPressed: exportTheme, icon: const Icon(Icons.ios_share), label: const Text('Export theme')),
+        OutlinedButton.icon(onPressed: importTheme, icon: const Icon(Icons.file_open), label: const Text('Import theme')),
+      ],
+    ),
+  );
+}
 class HueWheel extends StatelessWidget{const HueWheel({super.key,required this.color,required this.onChanged});final Color color;final ValueChanged<int> onChanged;void pick(Offset p){final dx=p.dx-120,dy=p.dy-120,h=(math.atan2(dy,dx)*180/math.pi+360)%360;onChanged(0xFF000000|(HSVColor.fromAHSV(1,h,1,1).toColor().value&0xFFFFFF));}@override Widget build(BuildContext c)=>GestureDetector(onPanDown:(d)=>pick(d.localPosition),onPanUpdate:(d)=>pick(d.localPosition),child:CustomPaint(size:const Size(240,240),painter:WheelPaint(color)));}
 class WheelPaint extends CustomPainter{WheelPaint(this.color);final Color color;@override void paint(Canvas c,Size s){final o=Offset(s.width/2,s.height/2),r=s.width*.43;for(int i=0;i<360;i++){final a=i*math.pi/180;c.drawLine(o+Offset(math.cos(a)*(r-8),math.sin(a)*(r-8)),o+Offset(math.cos(a)*(r+8),math.sin(a)*(r+8)),Paint()..color=HSVColor.fromAHSV(1,i.toDouble(),1,1).toColor()..strokeWidth=2);}c.drawCircle(o,r-22,Paint()..color=color);c.drawCircle(o,r-22,Paint()..style=PaintingStyle.stroke..color=Colors.white70..strokeWidth=2);}@override bool shouldRepaint(covariant WheelPaint o)=>o.color!=color;}
 class Wallpapers extends StatelessWidget{const Wallpapers({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Wallpapers')),body:ListView(padding:const EdgeInsets.all(16),children:[const Text('LIGHT STOCK WALLPAPERS'),...['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'].map((s)=>ListTile(leading:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(width:58,height:58,child:CustomPaint(painter:StockPaint(s)))),title:Text(s),subtitle:const Text('LIGHT original artwork'),onTap:(){final n=p.copy();n.wallpaper=s;n.custom='';n.video='';n.live=false;onSave(n);})),SwitchListTile(value:p.live,title:const Text('Live wallpaper'),subtitle:const Text('Animated LIGHT aurora on homepage'),onChanged:(v){final n=p.copy();n.live=v;n.custom='';n.video='';onSave(n);}),ListTile(title:const Text('Choose still wallpaper'),leading:const Icon(Icons.image),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.image);final path=f?.files.single.path;if(path!=null){final ext=path.contains('.')?path.split('.').last:'img';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.custom=dest.path;n.video='';n.live=false;await onSave(n);}}),ListTile(leading:const Icon(Icons.movie_creation_outlined),title:const Text('Choose live video wallpaper'),subtitle:const Text('Muted, looping video on your LIGHT homepage'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.video);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'mp4';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.video=dest.path;n.custom='';n.live=false;await onSave(n);}),
