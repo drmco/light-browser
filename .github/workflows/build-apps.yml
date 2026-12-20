@@ -32,7 +32,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-              <application android:label="LIGHT" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="false">
+              <application android:label="LIGHT" android:name="${applicationName}" android:icon="@drawable/light_logo_icon" android:usesCleartextTraffic="false">
                   <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
                       <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme" />
                       <intent-filter>
@@ -215,8 +215,10 @@ jobs:
         run: flutter analyze lib --no-fatal-infos
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm,android-arm64
+      - name: Rename APK for release
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/light.apk
       - uses: actions/upload-artifact@v6
         with:
           name: LIGHT-Android-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/light.apk
           if-no-files-found: error
