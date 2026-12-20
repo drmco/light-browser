@@ -8,32 +8,85 @@ import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:flutter/services.dart';
 
 void main(){WidgetsFlutterBinding.ensureInitialized();runApp(const LightApp());}
 class P{
  int accent=0xFFB7D8F2,background=0xFF080D14,surface=0xFF172330;
  String wallpaper='Aurora',custom='',video='',font='Roboto';bool live=false,desktop=false;
  List<Map<String,String>> scripts=[];
- List<Map<String,String>> bookmarks=[],history=[];
+ List<Map<String,String>> bookmarks=[],history=[],downloads=[];
  List<String> widgets=['Clock','Search','Bookmarks','History','Extensions','Notes','Themes','Settings'];
  List<Map<String,String>> customWidgets=[];List<String> extensions=[];
  P();
- P.load(SharedPreferences s){accent=s.getInt('a')??accent;background=s.getInt('b')??background;surface=s.getInt('s')??surface;wallpaper=s.getString('w')??wallpaper;custom=s.getString('cw')??'';video=s.getString('video')??'';font=s.getString('f')??font;live=s.getBool('live')??false;desktop=s.getBool('desktop')??false;widgets=s.getStringList('widgets')??widgets;customWidgets=(jsonDecode(s.getString('customWidgets')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();extensions=s.getStringList('extensions')??[];scripts=(jsonDecode(s.getString('scripts')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();bookmarks=(jsonDecode(s.getString('bookmarks')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();history=(jsonDecode(s.getString('history')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();}
- P copy(){final n=P();n.accent=accent;n.background=background;n.surface=surface;n.wallpaper=wallpaper;n.custom=custom;n.video=video;n.font=font;n.live=live;n.desktop=desktop;n.widgets=[...widgets];n.customWidgets=customWidgets.map((e)=>Map<String,String>.from(e)).toList();n.extensions=[...extensions];n.scripts=scripts.map((e)=>Map<String,String>.from(e)).toList();n.bookmarks=bookmarks.map((e)=>Map<String,String>.from(e)).toList();n.history=history.map((e)=>Map<String,String>.from(e)).toList();return n;}
- Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));}
+ P.load(SharedPreferences s){accent=s.getInt('a')??accent;background=s.getInt('b')??background;surface=s.getInt('s')??surface;wallpaper=s.getString('w')??wallpaper;custom=s.getString('cw')??'';video=s.getString('video')??'';font=s.getString('f')??font;live=s.getBool('live')??false;desktop=s.getBool('desktop')??false;widgets=s.getStringList('widgets')??widgets;customWidgets=(jsonDecode(s.getString('customWidgets')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();extensions=s.getStringList('extensions')??[];scripts=(jsonDecode(s.getString('scripts')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();bookmarks=(jsonDecode(s.getString('bookmarks')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();history=(jsonDecode(s.getString('history')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();downloads=(jsonDecode(s.getString('downloads')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();}
+ P copy(){final n=P();n.accent=accent;n.background=background;n.surface=surface;n.wallpaper=wallpaper;n.custom=custom;n.video=video;n.font=font;n.live=live;n.desktop=desktop;n.widgets=[...widgets];n.customWidgets=customWidgets.map((e)=>Map<String,String>.from(e)).toList();n.extensions=[...extensions];n.scripts=scripts.map((e)=>Map<String,String>.from(e)).toList();n.bookmarks=bookmarks.map((e)=>Map<String,String>.from(e)).toList();n.history=history.map((e)=>Map<String,String>.from(e)).toList();n.downloads=downloads.map((e)=>Map<String,String>.from(e)).toList();return n;}
+ Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));await s.setString('downloads',jsonEncode(downloads));}
 }
 class LightApp extends StatefulWidget{const LightApp({super.key});@override State<LightApp> createState()=>_AppState();}
 class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:Color(p.background),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark)),home:Browser(p:p,onSave:save));}
 class Browser extends StatefulWidget{const Browser({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Browser> createState()=>_BrowserState();}
 class _BrowserState extends State<Browser>{final address=TextEditingController();InAppWebViewController? web;String? url,notice;bool busy=false;void push(Widget w)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>w));
-Future<void> go()async{final x=address.text.trim();if(x.isEmpty)return;final u=Uri.tryParse(x);if(u==null||(!u.hasScheme&&(!x.contains('.')||x.contains(' ')))){setState(()=>notice='LIGHT Search index is not connected. Searches are not redirected to another provider.');return;}final target=u.hasScheme?x:'https://$x';setState(() { url=target; notice=null; busy=true; });await web?.loadUrl(urlRequest:URLRequest(url:WebUri(target)));}
+Future<void> go()async{
+ final x=address.text.trim();
+ if(x.isEmpty)return;
+ final parsed=Uri.tryParse(x);
+ if(parsed==null){setState(()=>notice='That address is not valid.');return;}
+ final looksLikeAddress=x.contains('.')&&!x.contains(' ');
+ if(!parsed.hasScheme&&!looksLikeAddress){setState(()=>notice='LIGHT Search is not connected yet. Your search was not sent to another provider.');return;}
+ final target=parsed.hasScheme?parsed.toString():'https://$x';
+ final uri=Uri.tryParse(target);
+ if(uri==null||!['http','https'].contains(uri.scheme)||uri.host.isEmpty){
+   setState(()=>notice='Only valid HTTP and HTTPS website addresses are supported.');
+   return;
+ }
+ setState(() { url=target; notice=null; busy=true; });
+ await web?.loadUrl(urlRequest:URLRequest(url:WebUri(target)));
+}
+Future<void> clearBrowserData()async{
+ await web?.clearCache();
+ await web?.clearHistory();
+ await CookieManager.instance().deleteAllCookies();
+ final n=widget.p.copy();
+ n.history.clear();
+ await widget.onSave(n);
+ if(mounted){
+   setState(()=>url=null);
+   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('History, cache and cookies cleared. Bookmarks were kept.')));
+ }
+}
 Future<void> recordVisit(WebUri? raw) async {final value=raw?.toString()??'';if(value.isEmpty||!value.startsWith('https://'))return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.history.removeWhere((e)=>e['url']==value);next.history.insert(0,{'url':value,'title':title,'visited':DateTime.now().toIso8601String()});if(next.history.length>300)next.history.removeRange(300,next.history.length);await widget.onSave(next);}
 Future<void> addBookmark() async {final value=url??'';if(value.isEmpty)return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.bookmarks.removeWhere((e)=>e['url']==value);next.bookmarks.insert(0,{'url':value,'title':title,'added':DateTime.now().toIso8601String()});await widget.onSave(next);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bookmark saved on this device.')));}
 Future<void> injectScripts(WebUri? raw) async {final uri=Uri.tryParse(raw?.toString()??'');if(uri==null||uri.scheme!='https')return;for(final item in widget.p.scripts){final host=item['host']??'';if(item['enabled']=='true'&&host.isNotEmpty&&(uri.host==host||uri.host.endsWith('.$host'))){final code=item['code']??'';if(code.isNotEmpty)await web?.evaluateJavascript(source:code);}}}
-Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(const Info('Downloads','Download manager is not implemented yet.'));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(()=>url=null);address.clear();break;}return Future.value();}
+Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave,onClear:clearBrowserData));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(SavedDownloads(items:widget.p.downloads,onOpen:(item)async{try{await const MethodChannel('light/download').invokeMethod('open',{'id':int.parse(item['id']??'0'),'mimeType':item['mime']??'*/*'});}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download is not ready or cannot be opened.')));}},onRemove:(item)async{final id=int.tryParse(item['id']??'');if(id!=null){try{await const MethodChannel('light/download').invokeMethod('remove',{'id':id});}catch(_){}}final n=widget.p.copy();n.downloads.removeWhere((e)=>e['id']==item['id']);await widget.onSave(n);}));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(()=>url=null);address.clear();break;}return Future.value();}
 Future<void> addWidget()async{final a=TextEditingController(),b=TextEditingController();String type='Link';final ok=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,s)=>AlertDialog(title:const Text('Add custom widget'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<String>(value:type,items:['Link','Note'].map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(),onChanged:(v)=>s(()=>type=v??'Link')),TextField(controller:a,decoration:const InputDecoration(labelText:'Title')),TextField(controller:b,decoration:InputDecoration(labelText:type=='Link'?'URL':'Text'))]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Add'))])));if(ok==true&&a.text.trim().isNotEmpty&&b.text.trim().isNotEmpty){final n=widget.p.copy();n.customWidgets.add({'title':a.text.trim(),'value':b.text.trim(),'type':type});await widget.onSave(n);}a.dispose();b.dispose();}
 @override void dispose(){address.dispose();super.dispose();}
-@override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:Color(p.surface),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.arrow_forward)))))]),actions:[if(url!=null)IconButton(onPressed:addBookmark,tooltip:'Save bookmark',icon:const Icon(Icons.bookmark_add_outlined)),IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop),onWebViewCreated:(v)=>web=v,onLoadStart:(v,u){if(mounted)setState(() { busy=true; address.text=u?.toString()??address.text; });},onLoadStop:(v,u) async {if(mounted)setState(() { busy=false; address.text=u?.toString()??address.text; });await recordVisit(u);await injectScripts(u);},onProgressChanged:(v,n){if(mounted)setState(()=>busy=n<100);} ))]),bottomNavigationBar:url==null?null:SafeArea(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[IconButton(onPressed:()=>web?.goBack(),icon:const Icon(Icons.arrow_back)),IconButton(onPressed:()=>web?.goForward(),icon:const Icon(Icons.arrow_forward)),IconButton(onPressed:()=>setState(()=>url=null),icon:const Icon(Icons.home)),IconButton(onPressed:()=>web?.reload(),icon:const Icon(Icons.refresh))])));}}
+@override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:Color(p.surface),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.arrow_forward)))))]),actions:[if(url!=null)IconButton(onPressed:addBookmark,tooltip:'Save bookmark',icon:const Icon(Icons.bookmark_add_outlined)),IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop,useOnDownloadStart:true),onWebViewCreated:(v)=>web=v,
+onDownloadStartRequest:(controller,request)async{
+ final uri=request.url;
+ if(uri==null||!['http','https'].contains(uri.scheme)){
+   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download link is not supported.')));
+   return;
+ }
+ final rawName=request.suggestedFilename??(uri.pathSegments.isNotEmpty?uri.pathSegments.last:'download');
+ final safeName=rawName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'),'_').trim().replaceAll(' ','_');
+ final filename=safeName.isEmpty?'download':safeName;
+ try{
+   final id=await const MethodChannel('light/download').invokeMethod<int>('enqueue',{
+     'url':uri.toString(),'filename':filename,'mimeType':request.mimeType??'application/octet-stream'
+   });
+   if(id!=null){
+     final n=widget.p.copy();
+     n.downloads.insert(0,{'id':'$id','name':filename,'url':uri.toString(),'mime':request.mimeType??'*/*','date':DateTime.now().toIso8601String()});
+     await widget.onSave(n);
+     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Downloading $filename. Check Downloads for progress.')));
+   }
+ }catch(_){
+   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not start this download.')));
+ }
+},
+onReceivedServerTrustAuthRequest:(controller,challenge)async=>ServerTrustAuthResponse(action:ServerTrustAuthResponseAction.CANCEL),
+onLoadStart:(v,u){if(mounted)setState(() { busy=true; address.text=u?.toString()??address.text; });},onLoadStop:(v,u) async {if(mounted)setState(() { busy=false; address.text=u?.toString()??address.text; });await recordVisit(u);await injectScripts(u);},onProgressChanged:(v,n){if(mounted)setState(()=>busy=n<100);} ))]),bottomNavigationBar:url==null?null:SafeArea(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[IconButton(onPressed:()=>web?.goBack(),icon:const Icon(Icons.arrow_back)),IconButton(onPressed:()=>web?.goForward(),icon:const Icon(Icons.arrow_forward)),IconButton(onPressed:()=>setState(()=>url=null),icon:const Icon(Icons.home)),IconButton(onPressed:()=>web?.reload(),icon:const Icon(Icons.refresh))])));}}
 class Home extends StatefulWidget{const Home({super.key,required this.p,required this.onTap,required this.onAdd,required this.onWallpaper,this.notice});final P p;final Future<void> Function(String) onTap;final VoidCallback onAdd,onWallpaper;final String? notice;@override State<Home> createState()=>_HomeState();}
 class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   late final AnimationController a = AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
@@ -297,7 +350,50 @@ class _ExtState extends State<Extensions> {
         ),
       );
 }
-class Settings extends StatelessWidget{const Settings({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;onSave(n);}),const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),const ListTile(title:Text('LIGHT Search'),subtitle:Text('Own search index is not connected.')),const ListTile(title:Text('Extensions'),subtitle:Text('LIGHT JavaScript content scripts; Chrome and Firefox packages are not supported.'))]));}
+class Settings extends StatelessWidget{
+ const Settings({super.key,required this.p,required this.onSave,required this.onClear});
+ final P p;final Future<void> Function(P) onSave;final Future<void> Function() onClear;
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[
+ SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;onSave(n);}),
+ const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),
+ const ListTile(title:Text('LIGHT Search'),subtitle:Text('Independent search index is not connected.')),
+ const ListTile(title:Text('Extensions'),subtitle:Text('LIGHT JavaScript content scripts; Chrome and Firefox packages are not supported.')),
+ ListTile(leading:const Icon(Icons.cleaning_services_outlined),title:const Text('Clear browsing data'),subtitle:const Text('Clear history, cache and cookies. Bookmarks stay.'),onTap:()async{final ok=await showDialog<bool>(context:c,builder:(d)=>AlertDialog(title:const Text('Clear browsing data?'),content:const Text('This removes local history, cached files and website cookies. Bookmarks and notes are kept.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Clear data'))]));if(ok==true)await onClear();}),
+ ListTile(leading:const Icon(Icons.privacy_tip_outlined),title:const Text('Privacy policy'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const PolicyPage(privacy:true)))),
+ ListTile(leading:const Icon(Icons.description_outlined),title:const Text('Terms of use'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const PolicyPage(privacy:false)))),
+ ]));
+}
+class SavedDownloads extends StatefulWidget{
+ const SavedDownloads({super.key,required this.items,required this.onOpen,required this.onRemove});
+ final List<Map<String,String>> items;final ValueChanged<Map<String,String>> onOpen;final Future<void> Function(Map<String,String>) onRemove;
+ @override State<SavedDownloads> createState()=>_SavedDownloadsState();
+}
+class _SavedDownloadsState extends State<SavedDownloads>{
+ late List<Map<String,String>> items;
+ @override void initState(){super.initState();items=widget.items.map((e)=>Map<String,String>.from(e)).toList();}
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Downloads')),body:items.isEmpty?const Center(child:Text('No downloads yet.')):ListView.builder(itemCount:items.length,itemBuilder:(c,i){final item=items[i];return ListTile(leading:const Icon(Icons.download_done_outlined),title:Text(item['name']??'Download',maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text('Saved to Android Downloads • '+(item['date']??''),maxLines:1,overflow:TextOverflow.ellipsis),onTap:()=>widget.onOpen(item),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await widget.onRemove(item);if(mounted)setState(()=>items.removeWhere((e)=>e['id']==item['id']));}));}));
+}
+class PolicyPage extends StatelessWidget{
+ const PolicyPage({super.key,required this.privacy});final bool privacy;
+ @override Widget build(BuildContext c){
+ final title=privacy?'Privacy policy':'Terms of use';
+ final paragraphs=privacy?[
+ 'LIGHT stores preferences, bookmarks, browsing history, notes and download records locally on this device.',
+ 'When you visit a website, that website receives the connection and browser information needed to serve its pages. Third-party websites have their own privacy practices.',
+ 'LIGHT does not currently provide its own search index, cloud account or cross-device synchronization. Search text is not silently forwarded to another search provider.',
+ 'Browsing history is not uploaded by the current app. Clearing browsing data removes local history, cached files and website cookies. Bookmarks and notes are kept.',
+ 'Imported JavaScript content scripts run in the context of the website domain you approve. They may read or change that page. Only install scripts you trust.',
+ 'This policy describes the current development build and must be reviewed before a public production release. No support contact has been published yet.'
+ ]:[
+ 'You are responsible for how you use LIGHT and for following applicable laws and the terms of websites you visit.',
+ 'Websites and online services displayed in LIGHT are operated by third parties. Their content, availability and privacy practices are not controlled by LIGHT.',
+ 'Imported JavaScript scripts can interact with pages on their approved domain. Only install code from sources you trust.',
+ 'LIGHT is provided as-is during development. Website compatibility, downloads and performance may vary by device and Android WebView version.',
+ 'These terms are a product information draft, not a substitute for jurisdiction-specific legal review. Add operator identity and a support contact before public distribution.'
+ ];
+ return Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(20),children:[Text('LIGHT BROWSER',style:TextStyle(color:Theme.of(c).colorScheme.primary,letterSpacing:2,fontWeight:FontWeight.bold)),const SizedBox(height:16),Text(title,style:Theme.of(c).textTheme.headlineMedium),const SizedBox(height:16),for(final p in paragraphs)Padding(padding:const EdgeInsets.only(bottom:16),child:Text(p,style:const TextStyle(height:1.55))) ]));
+ }
+}
 class SavedPages extends StatefulWidget{const SavedPages({super.key,required this.title,required this.items,required this.onOpen,required this.onRemove,this.onClear});final String title;final List<Map<String,String>> items;final ValueChanged<String> onOpen;final Future<void> Function(Map<String,String>) onRemove;final Future<void> Function()? onClear;@override State<SavedPages> createState()=>_SavedPagesState();}
 class _SavedPagesState extends State<SavedPages>{late List<Map<String,String>> items;@override void initState(){super.initState();items=widget.items.map((e)=>Map<String,String>.from(e)).toList();}Future<void> remove(Map<String,String> item)async{await widget.onRemove(item);if(mounted)setState(()=>items.removeWhere((e)=>e['url']==item['url']));}Future<void> clear()async{await widget.onClear?.call();if(mounted)setState(items.clear);}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:Text(widget.title),actions:[if(widget.onClear!=null)IconButton(onPressed:clear,tooltip:'Clear history',icon:const Icon(Icons.delete_sweep_outlined))]),body:items.isEmpty?Center(child:Text('No ${widget.title.toLowerCase()} saved yet.')):ListView.builder(itemCount:items.length,itemBuilder:(c,i){final item=items[i];final url=item['url']??'';return ListTile(leading:Icon(widget.title=='History'?Icons.history:Icons.bookmark_outline),title:Text(item['title']??url,maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(url,maxLines:1,overflow:TextOverflow.ellipsis),onTap:()=>widget.onOpen(url),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>remove(item)));}));}
 class Notes extends StatefulWidget{const Notes({super.key});@override State<Notes> createState()=>_NotesState();}
