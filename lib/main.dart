@@ -64,7 +64,7 @@ Future<void> addWidget()async{final a=TextEditingController(),b=TextEditingContr
 @override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:Color(p.surface),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.arrow_forward)))))]),actions:[if(url!=null)IconButton(onPressed:addBookmark,tooltip:'Save bookmark',icon:const Icon(Icons.bookmark_add_outlined)),IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop,useOnDownloadStart:true),onWebViewCreated:(v)=>web=v,
 onDownloadStartRequest:(controller,request)async{
  final uri=request.url;
- if(uri==null||!['http','https'].contains(uri.scheme)){
+ if(!['http','https'].contains(uri.scheme)){
    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download link is not supported.')));
    return;
  }
