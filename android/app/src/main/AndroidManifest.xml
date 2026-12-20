@@ -5,7 +5,7 @@
     <application
         android:label="LIGHT"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/light_logo_icon"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
