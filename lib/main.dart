@@ -17,7 +17,7 @@ import 'account.dart';
 Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); await initializeLightCloud(); runApp(const LightApp()); }
 class P{
  int accent=0xFFFFAD1F,background=0xFF000000,surface=0xFF090909;
- String wallpaper='Aurora',custom='',video='',font='Roboto';bool live=false,desktop=false;
+ String wallpaper='Mono',custom='',video='',font='Roboto';bool live=false,desktop=false;
  List<Map<String,String>> scripts=[];
  List<Map<String,String>> bookmarks=[],history=[],downloads=[];
  List<String> widgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Account','Settings'];
@@ -113,7 +113,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         else
           CustomPaint(painter: StockPaint(p.wallpaper)),
         Container(color: Colors.black.withValues(alpha: .72)),
-        SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF050505),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Customize',onPressed:()=>widget.onTap('Themes'),icon:const Icon(Icons.tune,color:Color(0xFFFFAD1F))),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
           Row(children: [
             Row(children:[SvgPicture.asset('assets/light_logo.svg',width:38,height:38),const SizedBox(width:12),const Text('LIGHT',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:5,color:Colors.white))]),
             const Spacer(),
@@ -122,7 +122,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           ]),
           const Text('A quieter way to browse.', style: TextStyle(color: Colors.white70, letterSpacing: .3)),
           const SizedBox(height: 18),
-          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withValues(alpha: .14)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(p.accent).withValues(alpha: .22), Color(0xAA101A29)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('YOUR NEXT TAB STARTS HERE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white70)), const SizedBox(height: 10), const Text('The web,\nwith room to breathe.', style: TextStyle(fontSize: 27, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -.8)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
+          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withValues(alpha: .14)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF171717), Color(0xFF050505)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('YOUR NEXT TAB STARTS HERE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white70)), const SizedBox(height: 10), const Text('The web,\nwith room to breathe.', style: TextStyle(fontSize: 27, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -.8)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
           Row(children: [
@@ -154,7 +154,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           const SizedBox(height: 22),
           const Text('CHROMIUM ENGINE', style: TextStyle(letterSpacing: 2, fontSize: 11, color: Colors.white70)),
           const Text('LIGHT is the browser interface. Pages use Android System WebView, the Chromium-based engine provided by Android.', style: TextStyle(color: Colors.white70, height: 1.5)),
-        ])),
+        ])))])),
       ]);
     });
   }
