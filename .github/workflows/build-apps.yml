@@ -105,6 +105,31 @@ jobs:
                                       result.error("OPEN_FAILED", error.message, null)
                                   }
                               }
+                              "status" -> {
+                                  val id = call.argument<Number>("id")?.toLong()
+                                  if (id == null) result.error("INVALID_ID", "Download ID is missing.", null)
+                                  else {
+                                      val cursor = manager.query(DownloadManager.Query().setFilterById(id))
+                                      cursor.use {
+                                          if (!it.moveToFirst()) result.success(mapOf("status" to "Missing", "downloaded" to 0L, "total" to -1L))
+                                          else {
+                                              val state = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                                              val reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+                                              val downloaded = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                                              val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                                              val label = when (state) {
+                                                  DownloadManager.STATUS_PENDING -> "Pending"
+                                                  DownloadManager.STATUS_RUNNING -> "Downloading"
+                                                  DownloadManager.STATUS_PAUSED -> "Paused"
+                                                  DownloadManager.STATUS_SUCCESSFUL -> "Completed"
+                                                  DownloadManager.STATUS_FAILED -> "Failed"
+                                                  else -> "Unknown"
+                                              }
+                                              result.success(mapOf("status" to label, "reason" to reason, "downloaded" to downloaded, "total" to total))
+                                          }
+                                      }
+                                  }
+                              }
                               "remove" -> {
                                   val id = call.argument<Number>("id")?.toLong()
                                   if (id == null) result.error("INVALID_ID", "Download ID is missing.", null)
