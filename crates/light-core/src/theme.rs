@@ -19,10 +19,16 @@ pub struct ThemeTokens {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum UiDensity { Compact, Comfortable, Spacious }
+pub enum UiDensity {
+    Compact,
+    Comfortable,
+    Spacious,
+}
 
 impl Default for UiDensity {
-    fn default() -> Self { Self::Comfortable }
+    fn default() -> Self {
+        Self::Comfortable
+    }
 }
 
 impl Default for ThemeTokens {
@@ -44,14 +50,25 @@ impl Default for ThemeTokens {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ThemeValidationError { UnsupportedVersion, InvalidColor(&'static str), InvalidFontFamily }
+pub enum ThemeValidationError {
+    UnsupportedVersion,
+    InvalidColor(&'static str),
+    InvalidFontFamily,
+}
 
 impl ThemeTokens {
     pub fn validate(&self) -> Result<(), ThemeValidationError> {
-        if self.schema_version != 1 { return Err(ThemeValidationError::UnsupportedVersion); }
-        for (name, value) in [("accent", &self.accent), ("background", &self.background),
-            ("surface", &self.surface), ("text", &self.text)] {
-            let valid = value.len() == 7 && value.starts_with('#')
+        if self.schema_version != 1 {
+            return Err(ThemeValidationError::UnsupportedVersion);
+        }
+        for (name, value) in [
+            ("accent", &self.accent),
+            ("background", &self.background),
+            ("surface", &self.surface),
+            ("text", &self.text),
+        ] {
+            let valid = value.len() == 7
+                && value.starts_with('#')
                 && value[1..].bytes().all(|b| b.is_ascii_hexdigit());
             if !valid {
                 return Err(match name {
@@ -62,7 +79,9 @@ impl ThemeTokens {
                 });
             }
         }
-        if self.font_family.trim().is_empty() { return Err(ThemeValidationError::InvalidFontFamily); }
+        if self.font_family.trim().is_empty() {
+            return Err(ThemeValidationError::InvalidFontFamily);
+        }
         Ok(())
     }
 }
@@ -70,12 +89,19 @@ impl ThemeTokens {
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
-    fn default_theme_is_valid() { assert!(ThemeTokens::default().validate().is_ok()); }
+    fn default_theme_is_valid() {
+        assert!(ThemeTokens::default().validate().is_ok());
+    }
+
     #[test]
     fn rejects_invalid_color() {
         let mut t = ThemeTokens::default();
         t.accent = "blue".into();
-        assert_eq!(t.validate(), Err(ThemeValidationError::InvalidColor("accent")));
+        assert_eq!(
+            t.validate(),
+            Err(ThemeValidationError::InvalidColor("accent"))
+        );
     }
 }
