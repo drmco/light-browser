@@ -15,16 +15,31 @@ pub struct ExtensionRecord {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ExtensionSource { Chromium, Firefox, ImportedPackage }
+pub enum ExtensionSource {
+    Chromium,
+    Firefox,
+    ImportedPackage,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ExtensionValidationError { EmptyId, EmptyName, EmptyVersion, TooManyPermissions }
+pub enum ExtensionValidationError {
+    EmptyId,
+    EmptyName,
+    EmptyVersion,
+    TooManyPermissions,
+}
 
 impl ExtensionRecord {
     pub fn validate(&self) -> Result<(), ExtensionValidationError> {
-        if self.id.trim().is_empty() { return Err(ExtensionValidationError::EmptyId); }
-        if self.name.trim().is_empty() { return Err(ExtensionValidationError::EmptyName); }
-        if self.version.trim().is_empty() { return Err(ExtensionValidationError::EmptyVersion); }
+        if self.id.trim().is_empty() {
+            return Err(ExtensionValidationError::EmptyId);
+        }
+        if self.name.trim().is_empty() {
+            return Err(ExtensionValidationError::EmptyName);
+        }
+        if self.version.trim().is_empty() {
+            return Err(ExtensionValidationError::EmptyVersion);
+        }
         if self.requested_permissions.len() > 64 {
             return Err(ExtensionValidationError::TooManyPermissions);
         }
