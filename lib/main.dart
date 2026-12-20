@@ -60,7 +60,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             IconButton(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper)),
             IconButton(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune)),
           ]),
-          const Text('A quieter way to browse.', style: TextStyle(color: Colors.white70)),
+          const Text('A quieter way to browse.', style: TextStyle(color: Colors.white70, letterSpacing: .3)),
+          const SizedBox(height: 18),
+          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withValues(alpha: .14)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(p.accent).withValues(alpha: .22), Color(0xAA101A29)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('YOUR NEXT TAB STARTS HERE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white70)), const SizedBox(height: 10), const Text('The web,\nwith room to breathe.', style: TextStyle(fontSize: 27, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -.8)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
           Row(children: [
@@ -121,23 +123,31 @@ class Tile extends StatelessWidget {
       'Themes': Icons.palette_outlined, 'Settings': Icons.settings_outlined,
     };
     return Material(
-      color: const Color(0xAA14202C),
-      borderRadius: BorderRadius.circular(20),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(23),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: accent),
-            const Spacer(),
-            if (name == 'Clock')
-              StreamBuilder<DateTime>(
-                stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
-                builder: (context, snapshot) => Text(TimeOfDay.fromDateTime(snapshot.data ?? DateTime.now()).format(context)),
-              ),
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ]),
+        borderRadius: BorderRadius.circular(23),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(23),
+            border: Border.all(color: Colors.white.withValues(alpha: .13)),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xCC24384A), Color(0xCC101923)]),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(width: 38, height: 38, decoration: BoxDecoration(color: accent.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)), child: Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: accent, size: 21)),
+              const Spacer(),
+              if (name == 'Clock')
+                StreamBuilder<DateTime>(
+                  stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
+                  builder: (context, snapshot) => Text(TimeOfDay.fromDateTime(snapshot.data ?? DateTime.now()).format(context), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.5)),
+                ),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: .1)),
+            ]),
+          ),
         ),
       ),
     );
@@ -149,7 +159,7 @@ class ThemeStudio extends StatefulWidget{const ThemeStudio({super.key,required t
 class _ThemeState extends State<ThemeStudio>{late P v=widget.p.copy();Future<void> save()async{await widget.onSave(v.copy());if(mounted)setState((){});}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Theme Studio')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('COLOUR WHEEL',style:TextStyle(letterSpacing:2)),Center(child:HueWheel(color:Color(v.accent),onChanged:(x){v.accent=x;save();})),TextField(key:ValueKey(v.accent),controller:TextEditingController(text:'#B7D8F2'),decoration:const InputDecoration(labelText:'HEX colour (wheel selection applies live)'),onSubmitted:(s){final x=int.tryParse(s.replaceAll('#',''),radix:16);if(x!=null){v.accent=0xFF000000|x;save();}}),const SizedBox(height:18),const Text('HOMEPAGE WIDGETS'),...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Weather','Themes','Settings'].map((s)=>SwitchListTile(value:v.widgets.contains(s),title:Text(s),onChanged:(on){on?v.widgets.add(s):v.widgets.remove(s);save();})),DropdownButtonFormField<String>(value:v.font,decoration:const InputDecoration(labelText:'Font'),items:['Roboto','serif','monospace'].map((s)=>DropdownMenuItem(value:s,child:Text(s))).toList(),onChanged:(s){v.font=s??'Roboto';save();}),OutlinedButton(onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:v,onSave:widget.onSave))),child:const Text('Wallpaper library'))]));}
 class HueWheel extends StatelessWidget{const HueWheel({super.key,required this.color,required this.onChanged});final Color color;final ValueChanged<int> onChanged;void pick(Offset p){final dx=p.dx-120,dy=p.dy-120,h=(math.atan2(dy,dx)*180/math.pi+360)%360;onChanged(0xFF000000|(HSVColor.fromAHSV(1,h,1,1).toColor().value&0xFFFFFF));}@override Widget build(BuildContext c)=>GestureDetector(onPanDown:(d)=>pick(d.localPosition),onPanUpdate:(d)=>pick(d.localPosition),child:CustomPaint(size:const Size(240,240),painter:WheelPaint(color)));}
 class WheelPaint extends CustomPainter{WheelPaint(this.color);final Color color;@override void paint(Canvas c,Size s){final o=Offset(s.width/2,s.height/2),r=s.width*.43;for(int i=0;i<360;i++){final a=i*math.pi/180;c.drawLine(o+Offset(math.cos(a)*(r-8),math.sin(a)*(r-8)),o+Offset(math.cos(a)*(r+8),math.sin(a)*(r+8)),Paint()..color=HSVColor.fromAHSV(1,i.toDouble(),1,1).toColor()..strokeWidth=2);}c.drawCircle(o,r-22,Paint()..color=color);c.drawCircle(o,r-22,Paint()..style=PaintingStyle.stroke..color=Colors.white70..strokeWidth=2);}@override bool shouldRepaint(covariant WheelPaint o)=>o.color!=color;}
-class Wallpapers extends StatelessWidget{const Wallpapers({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Wallpapers')),body:ListView(padding:const EdgeInsets.all(16),children:[const Text('LIGHT STOCK WALLPAPERS'),...['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'].map((s)=>ListTile(leading:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(width:58,height:58,child:CustomPaint(painter:StockPaint(s)))),title:Text(s),subtitle:const Text('LIGHT original artwork'),onTap:(){final n=p.copy();n.wallpaper=s;n.custom='';n.video='';n.live=false;onSave(n);})),SwitchListTile(value:p.live,title:const Text('Live wallpaper'),subtitle:const Text('Animated LIGHT aurora on homepage'),onChanged:(v){final n=p.copy();n.live=v;n.custom='';onSave(n);}),ListTile(title:const Text('Choose still wallpaper'),leading:const Icon(Icons.image),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.image);if(f?.files.single.path!=null){final n=p.copy();n.custom=f!.files.single.path!;n.video='';n.live=false;await onSave(n);}}),ListTile(leading:const Icon(Icons.movie_creation_outlined),title:const Text('Choose live video wallpaper'),subtitle:const Text('Muted, looping video on your LIGHT homepage'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.video);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'mp4';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.video=dest.path;n.custom='';n.live=false;await onSave(n);}),
+class Wallpapers extends StatelessWidget{const Wallpapers({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Wallpapers')),body:ListView(padding:const EdgeInsets.all(16),children:[const Text('LIGHT STOCK WALLPAPERS'),...['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'].map((s)=>ListTile(leading:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(width:58,height:58,child:CustomPaint(painter:StockPaint(s)))),title:Text(s),subtitle:const Text('LIGHT original artwork'),onTap:(){final n=p.copy();n.wallpaper=s;n.custom='';n.video='';n.live=false;onSave(n);})),SwitchListTile(value:p.live,title:const Text('Live wallpaper'),subtitle:const Text('Animated LIGHT aurora on homepage'),onChanged:(v){final n=p.copy();n.live=v;n.custom='';n.video='';onSave(n);}),ListTile(title:const Text('Choose still wallpaper'),leading:const Icon(Icons.image),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.image);if(f?.files.single.path!=null){final n=p.copy();n.custom=f!.files.single.path!;n.video='';n.live=false;await onSave(n);}}),ListTile(leading:const Icon(Icons.movie_creation_outlined),title:const Text('Choose live video wallpaper'),subtitle:const Text('Muted, looping video on your LIGHT homepage'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.video);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'mp4';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.video=dest.path;n.custom='';n.live=false;await onSave(n);}),
 const ListTile(title:Text('Video wallpaper'),subtitle:Text('Videos are stored locally and play muted in a loop.'))]));}
 class Extensions extends StatefulWidget{const Extensions({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Extensions> createState()=>_ExtState();}
 class _ExtState extends State<Extensions>{
