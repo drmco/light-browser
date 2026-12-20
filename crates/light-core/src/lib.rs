@@ -1,15 +1,15 @@
 //! Shared, platform-independent data models for LIGHT.
 //! Platform shells and the browser engine must not bypass these validated models.
 
+pub mod extensions;
 pub mod layout;
 pub mod settings;
 pub mod theme;
-pub mod extensions;
 
+pub use extensions::{ExtensionRecord, ExtensionSource};
 pub use layout::{LayoutNode, LayoutValidationError};
 pub use settings::{BrowserSettings, SearchEngine};
 pub use theme::{ThemeTokens, UiDensity};
-pub use extensions::{ExtensionRecord, ExtensionSource};
 
 #[cfg(test)]
 mod tests {
