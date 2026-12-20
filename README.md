@@ -1,33 +1,57 @@
 # LIGHT Browser
 
-LIGHT is a customizable Android browser for phones and tablets.
+LIGHT is a customizable Android browser for phones and tablets, built with Flutter and Android System WebView (Chromium-based).
 
-## Current build target
-- Android phones and tablets: release APK
-- Android TV, Windows, iOS, macOS and Linux: not currently shipped
+## Current Android release scope
 
-## Current implementation
-- Android System WebView (Chromium-based) for page rendering. LIGHT does not bundle a separate Chromium engine.
+- Android phones and tablets.
+- APK builds for ARM and ARM64 through GitHub Actions.
+- Android TV, Windows, iOS, macOS and Linux are not included in this release.
+
+## Implemented
+
+- Chromium-based page rendering using the Android System WebView supplied by the device.
+- Address navigation with HTTP/HTTPS validation. Search text is not silently sent to an unrelated provider.
 - Local bookmarks and browsing history.
-- Custom home widgets and local notes.
-- Desktop-site mode.
+- Android DownloadManager integration: downloads are saved to the device's public Downloads folder and Android shows download notifications.
+- Download list inside LIGHT, with open and remove actions.
+- Clear browsing data control for local history, WebView cache and website cookies. Bookmarks and notes are retained.
+- Custom home widgets, local notes and desktop-site mode.
 - Stock, still-image, animated and muted looping video wallpapers.
 - Theme controls for accent colour, HEX input, opacity and font selection.
-- Experimental LIGHT JavaScript content scripts with per-domain approval and enable/disable controls.
+- Experimental JavaScript content scripts with per-domain approval and enable/disable controls.
+- In-app privacy policy and terms information pages.
 
-## Not implemented / not to be represented as available
-- LIGHT's own web search index/crawler. Search queries are not redirected to another provider.
-- Chrome .crx or Firefox .xpi extension compatibility. The JavaScript content-script feature is not a full browser extension runtime.
-- A complete download manager.
-- Cloud accounts, Supabase login or cross-device sync.
-- Windows installer, Android TV release, iOS, macOS or Linux builds.
+## Known limitations — not a full feature-complete browser yet
+
+- LIGHT's own search crawler, index and ranking service are not connected. Search queries show an honest unavailable message instead of being silently redirected.
+- Chrome .crx and Firefox .xpi extension compatibility is not implemented. The JavaScript content-script feature is limited and is not a full extension runtime.
+- Downloads requiring website login/session cookies may not work through Android DownloadManager. Some blob-based downloads and sites with custom download flows may also be unsupported.
+- There is no cloud account, Supabase login or cross-device sync.
+- There is no password manager.
+- There is no Windows installer or Android TV release.
+- Device-level testing is still required before a public production release.
 
 ## Privacy and security
-- Bookmarks, history, notes and preferences are stored locally on the device.
+
+- Bookmarks, history, notes, settings and download records are stored locally by the app.
+- Downloaded files are stored in Android's public Downloads folder.
 - Browsing history is not uploaded by the current app.
-- Imported JavaScript runs in the context of its approved HTTPS website and can interact with that page. Only install scripts from sources you trust. Disabling a script stops future injection; remove scripts you do not need.
-- Do not store passwords or secrets in notes or imported scripts.
+- Websites you visit receive the network and browser information required to serve their content.
+- Imported JavaScript runs in the context of its approved HTTPS website and can interact with that page. Only install scripts you trust.
+- TLS certificate errors are rejected; LIGHT does not bypass invalid HTTPS certificates.
+- Read `docs/privacy-policy.md` and `docs/terms-of-use.md`. These are product disclosures, not legal advice; the operator must add a real support contact and review them before distribution.
 
-## Build
-The Android APK is built by GitHub Actions. A successful CI build verifies compilation and static analysis; it does not replace testing on a physical Android device.
+## Build and verification
 
+GitHub Actions builds the Android release APK. A successful CI build verifies compilation and static analysis, not real-world compatibility on every device. Test browsing, downloads, cookie clearing, bookmarks, history, rotation, keyboard behaviour, and common websites on physical Android devices before publishing.
+
+## Build locally
+
+With Flutter stable and Android SDK installed:
+
+```sh
+flutter pub get
+flutter analyze lib
+flutter build apk --release --target-platform android-arm,android-arm64
+```
