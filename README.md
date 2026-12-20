@@ -28,6 +28,8 @@ LIGHT is a customizable Android browser for phones and tablets, built with Flutt
 - Chrome .crx and Firefox .xpi extension compatibility is not implemented. The JavaScript content-script feature is limited and is not a full extension runtime.
 - Downloads requiring website login/session cookies may not work through Android DownloadManager. Some blob-based downloads and sites with custom download flows may also be unsupported.
 - There is no cloud account, Supabase login or cross-device sync.
+- Multi-tab browsing and tab session restoration are not implemented yet; the current browser view is single-tab.
+- Drag-to-rearrange/resize panels and a complete layout editor are not implemented.
 - There is no password manager.
 - There is no Windows installer or Android TV release.
 - Device-level testing is still required before a public production release.
