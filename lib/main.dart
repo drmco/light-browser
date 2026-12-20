@@ -162,13 +162,137 @@ class WheelPaint extends CustomPainter{WheelPaint(this.color);final Color color;
 class Wallpapers extends StatelessWidget{const Wallpapers({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Wallpapers')),body:ListView(padding:const EdgeInsets.all(16),children:[const Text('LIGHT STOCK WALLPAPERS'),...['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'].map((s)=>ListTile(leading:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(width:58,height:58,child:CustomPaint(painter:StockPaint(s)))),title:Text(s),subtitle:const Text('LIGHT original artwork'),onTap:(){final n=p.copy();n.wallpaper=s;n.custom='';n.video='';n.live=false;onSave(n);})),SwitchListTile(value:p.live,title:const Text('Live wallpaper'),subtitle:const Text('Animated LIGHT aurora on homepage'),onChanged:(v){final n=p.copy();n.live=v;n.custom='';n.video='';onSave(n);}),ListTile(title:const Text('Choose still wallpaper'),leading:const Icon(Icons.image),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.image);if(f?.files.single.path!=null){final n=p.copy();n.custom=f!.files.single.path!;n.video='';n.live=false;await onSave(n);}}),ListTile(leading:const Icon(Icons.movie_creation_outlined),title:const Text('Choose live video wallpaper'),subtitle:const Text('Muted, looping video on your LIGHT homepage'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.video);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'mp4';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.video=dest.path;n.custom='';n.live=false;await onSave(n);}),
 const ListTile(title:Text('Video wallpaper'),subtitle:Text('Videos are stored locally and play muted in a loop.'))]));}
 class Extensions extends StatefulWidget{const Extensions({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Extensions> createState()=>_ExtState();}
-class _ExtState extends State<Extensions>{
- Future<void> addScript()async{
-  final f=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['js']);final path=f?.files.single.path;if(path==null)return;
-  final code=await File(path).readAsString();if(code.length>200000){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Script exceeds the 200 KB limit.')));return;}
-  final host=TextEditingController();final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Allow this script on one website'),content:TextField(controller:host,decoration:const InputDecoration(hintText:'example.com',labelText:'Website domain'),autocorrect:false),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Install'))]));
-  final domain=host.text.trim().toLowerCase();host.dispose();if(ok!=true||!RegExp(r'^[a-z0-9.-]+
-class Settings extends StatelessWidget{const Settings({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;onSave(n);}),const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),const ListTile(title:Text('LIGHT Search'),subtitle:Text('Own search index is not connected.')),const ListTile(title:Text('Extensions'),subtitle:Text('Package import only; execution not supported.'))]));}
+class _ExtState extends State<Extensions> {
+  Future<void> addScript() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['js'],
+    );
+    final path = picked?.files.single.path;
+    if (path == null) return;
+    final code = await File(path).readAsString();
+    if (code.trim().isEmpty || code.length > 50000) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Script must contain code and stay under 50 KB.')),
+        );
+      }
+      return;
+    }
+    if (widget.p.scripts.length >= 20) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('LIGHT allows up to 20 scripts.')),
+        );
+      }
+      return;
+    }
+    final host = TextEditingController();
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Choose one website'),
+        content: TextField(
+          controller: host,
+          autocorrect: false,
+          decoration: const InputDecoration(
+            labelText: 'Website domain',
+            hintText: 'example.com',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Install'),
+          ),
+        ],
+      ),
+    );
+    final domain = host.text.trim().toLowerCase();
+    host.dispose();
+    final parts = domain.split('.');
+    final validDomain = parts.length >= 2 &&
+        parts.every((part) => part.isNotEmpty && part.runes.every((rune) =>
+            (rune >= 97 && rune <= 122) ||
+            (rune >= 48 && rune <= 57) ||
+            rune == 45));
+    if (!mounted || approved != true) return;
+    if (!validDomain) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a domain such as example.com.')),
+      );
+      return;
+    }
+    final next = widget.p.copy();
+    next.scripts.add({
+      'name': path.split(Platform.pathSeparator).last,
+      'host': domain,
+      'code': code,
+      'enabled': 'true',
+    });
+    await widget.onSave(next);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('LIGHT Extensions')),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            const Icon(Icons.extension, size: 44),
+            const Text(
+              'LIGHT Script extensions',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Install a JavaScript content script and approve exactly one website domain. '
+              'Scripts run after that HTTPS page loads. This is a limited LIGHT script '
+              'feature, not Chrome or Firefox extension compatibility. Only install '
+              'code you trust.',
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: addScript,
+              icon: const Icon(Icons.add),
+              label: const Text('Install .js script'),
+            ),
+            const Divider(height: 28),
+            const Text('INSTALLED SCRIPTS',
+                style: TextStyle(letterSpacing: 1.5, fontSize: 11)),
+            if (widget.p.scripts.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('No scripts installed.'),
+              ),
+            for (final item in widget.p.scripts)
+              ListTile(
+                title: Text(item['name'] ?? 'Script'),
+                subtitle: Text('HTTPS only • ' + (item['host'] ?? '')),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    final next = widget.p.copy();
+                    next.scripts.remove(item);
+                    await widget.onSave(next);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
+            const Divider(height: 28),
+            const Text(
+              'Chrome .crx, Firefox .xpi and full .zip packages are not supported yet.',
+            ),
+          ],
+        ),
+      );
+}
+class Settings extends StatelessWidget{const Settings({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;onSave(n);}),const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),const ListTile(title:Text('LIGHT Search'),subtitle:Text('Own search index is not connected.')),const ListTile(title:Text('Extensions'),subtitle:Text('LIGHT JavaScript content scripts; Chrome and Firefox packages are not supported.'))]));}
 class Notes extends StatefulWidget{const Notes({super.key});@override State<Notes> createState()=>_NotesState();}
 class _NotesState extends State<Notes>{final t=TextEditingController();@override void initState(){super.initState();SharedPreferences.getInstance().then((p)=>t.text=p.getString('notes')??'');}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Notes'),actions:[IconButton(onPressed:()async{final p=await SharedPreferences.getInstance();await p.setString('notes',t.text);},icon:const Icon(Icons.save))]),body:Padding(padding:const EdgeInsets.all(16),child:TextField(controller:t,maxLines:null,expands:true,decoration:const InputDecoration(hintText:'Write a note…',border:InputBorder.none))));}
 class Info extends StatelessWidget{const Info(this.title,this.body,{super.key});final String title,body;@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:Text(title)),body:Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(body,textAlign:TextAlign.center))));}
