@@ -17,18 +17,13 @@ pub struct ThemeTokens {
     pub density: UiDensity,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UiDensity {
     Compact,
+    #[default]
     Comfortable,
     Spacious,
-}
-
-impl Default for UiDensity {
-    fn default() -> Self {
-        Self::Comfortable
-    }
 }
 
 impl Default for ThemeTokens {
@@ -97,8 +92,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_color() {
-        let mut t = ThemeTokens::default();
-        t.accent = "blue".into();
+        let t = ThemeTokens {
+            accent: "blue".into(),
+            ..ThemeTokens::default()
+        };
         assert_eq!(
             t.validate(),
             Err(ThemeValidationError::InvalidColor("accent"))
