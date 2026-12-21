@@ -91,7 +91,7 @@ Future<String> restoreSync() async {
  n.glass=data['glass']!=false;
  n.glassColor=color('glassColor')??n.glassColor;
  if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(0.04,0.55).toDouble();
- if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble().toDouble();
+ if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble();
  const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather'];
  if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where(allowedWidgets.contains).toSet().toList();
  if(data['customWidgets'] is List){
@@ -804,7 +804,7 @@ class _ThemeStoreState extends State<ThemeStorePage>{
   final raw=row['theme'];if(raw is! Map)return;final data=Map<String,dynamic>.from(raw);final n=current.copy();
   int color(String k,int old)=>data[k] is num?(data[k] as num).toInt():old;
   n.accent=color('accent',n.accent);n.background=color('background',n.background);n.surface=color('surface',n.surface);n.glassColor=color('glassColor',n.glassColor);
-  if(data['glass'] is bool)n.glass=data['glass'];if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(.04,.55).toDouble();if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32);
+  if(data['glass'] is bool)n.glass=data['glass'];if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(.04,.55).toDouble();if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble();
   if(['Roboto','serif','monospace'].contains(data['font']))n.font=data['font'];
   const walls=['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'];if(walls.contains(data['wallpaper']))n.wallpaper=data['wallpaper'];
   if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where((x)=>['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Settings'].contains(x)).toSet().toList();
@@ -857,14 +857,14 @@ class PolicyPage extends StatelessWidget{
  'LIGHT stores preferences, bookmarks, browsing history, notes and download records locally on this device.',
  'When you visit a website, that website receives the connection and browser information needed to serve its pages. Third-party websites have their own privacy practices.',
  'LIGHT does not currently provide its own search index. Search queries currently use a clearly labelled Google fallback. If you sign in and choose cloud backup, LIGHT uploads bookmarks, appearance settings and homepage widgets to Supabase under your account. History, downloads and imported scripts are not included.',
- 'Browsing history, downloads and notes remain local and are not included in cloud sync. Clearing browsing data removes local history, cached files and website cookies. Bookmarks remain local unless you choose to back them up.',
+ 'Browsing history, downloads and notes remain local and are not included in cloud sync. Clearing browsing data removes local history, cached files and website cookies. Bookmarks remain local unless you choose to back them up. If you publish a theme to the community store, its name, description and appearance settings are made publicly viewable to other LIGHT users.',
  'Imported JavaScript content scripts run in the context of the website domain you approve. They may read or change that page. Only install scripts you trust.',
  'This policy describes the current development build and must be reviewed before a public production release. No support contact has been published yet.'
  ]:[
  'You are responsible for how you use LIGHT and for following applicable laws and the terms of websites you visit.',
  'Websites and online services displayed in LIGHT are operated by third parties. Their content, availability and privacy practices are not controlled by LIGHT.',
  'Imported JavaScript scripts can interact with pages on their approved domain. Only install code from sources you trust.',
- 'LIGHT is provided as-is during development. Website compatibility, downloads and performance may vary by device and Android WebView version. Optional cloud backup stores bookmarks and appearance settings in your authenticated account.',
+ 'LIGHT is provided as-is during development. Website compatibility, downloads and performance may vary by device and Android WebView version. Optional cloud backup stores bookmarks and appearance settings in your authenticated account. Themes you publish are public community content. Only publish themes and descriptions you have the right to share; do not include personal information. The embedded BitChord music player is a third-party service and is subject to its own terms and privacy practices.',
  'These terms are a product information draft, not a substitute for jurisdiction-specific legal review. Add operator identity and a support contact before public distribution.'
  ];
  return Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(20),children:[Text('LIGHT BROWSER',style:TextStyle(color:Theme.of(c).colorScheme.primary,letterSpacing:2,fontWeight:FontWeight.bold)),const SizedBox(height:16),Text(title,style:Theme.of(c).textTheme.headlineMedium),const SizedBox(height:16),for(final p in paragraphs)Padding(padding:const EdgeInsets.only(bottom:16),child:Text(p,style:const TextStyle(height:1.55))) ]));
