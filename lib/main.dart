@@ -28,7 +28,7 @@ class P{
  Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));await s.setString('downloads',jsonEncode(downloads));}
 }
 class LightApp extends StatefulWidget{const LightApp({super.key});@override State<LightApp> createState()=>_AppState();}
-class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:const Color(0xFF000000),canvasColor:const Color(0xFF000000),cardColor:const Color(0xFF0A0A0A),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:const Color(0xFF000000))),home:Browser(p:p,onSave:save));}
+class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:Color(p.background),canvasColor:Color(p.background),cardColor:Color(p.surface),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:Color(p.surface))),home:Browser(p:p,onSave:save));}
 class Browser extends StatefulWidget{const Browser({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Browser> createState()=>_BrowserState();}
 class _BrowserState extends State<Browser>{final address=TextEditingController();InAppWebViewController? web;String? url,notice;bool busy=false;void push(Widget w)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>w));
 Future<void> go()async{
@@ -122,7 +122,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           ]),
           const Text('Private space. Open web.', style: TextStyle(color: Colors.white54, letterSpacing: .2)),
           const SizedBox(height: 18),
-          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Color(0xFF242424)), color: Color(0xFF080808)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('BROWSE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white54)), const SizedBox(height: 10), const Text('Search the web.\nGo anywhere.', style: TextStyle(fontSize: 25, height: 1.12, fontWeight: FontWeight.w600, letterSpacing: -.7)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
+          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Color(0xFF242424)), color: Color(p.surface)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('BROWSE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white54)), const SizedBox(height: 10), const Text('Search the web.\nGo anywhere.', style: TextStyle(fontSize: 25, height: 1.12, fontWeight: FontWeight.w600, letterSpacing: -.7)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
           Row(children: [
@@ -138,7 +138,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             itemBuilder: (context, i) {
               if (i < p.widgets.length) {
                 final name = p.widgets[i];
-                return Tile(name, Color(p.accent), () => widget.onTap(name));
+                return Tile(name, Color(p.accent), () => widget.onTap(name), surface: Color(p.surface));
               }
               final item = p.customWidgets[i - p.widgets.length];
               return Tile(item['title'] ?? 'Custom', Color(p.accent), () {
@@ -148,7 +148,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 } else {
                   showDialog(context: context, builder: (_) => AlertDialog(title: Text(item['title'] ?? 'Note'), content: Text(item['value'] ?? '')));
                 }
-              }, icon: item['type'] == 'Link' ? Icons.link : Icons.sticky_note_2);
+              }, icon: item['type'] == 'Link' ? Icons.link : Icons.sticky_note_2, surface: Color(p.surface));
             },
           ),
           const SizedBox(height: 22),
@@ -170,11 +170,12 @@ class StockPaint extends CustomPainter {
  @override bool shouldRepaint(covariant StockPaint old)=>old.name!=name;
 }
 class Tile extends StatelessWidget {
-  const Tile(this.name, this.accent, this.onTap, {super.key, this.icon});
+  const Tile(this.name, this.accent, this.onTap, {super.key, this.icon, this.surface = const Color(0xFF080808)});
   final String name;
   final Color accent;
   final VoidCallback onTap;
   final IconData? icon;
+  final Color surface;
   @override Widget build(BuildContext context) {
     const icons = {
       'Clock': Icons.schedule, 'Search': Icons.search, 'Bookmarks': Icons.bookmark_outline,
@@ -192,7 +193,7 @@ class Tile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(23),
             border: Border.all(color: Colors.white.withValues(alpha: .13)),
-            color: const Color(0xFF080808),
+            color: surface,
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Padding(
