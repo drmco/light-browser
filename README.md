@@ -13,6 +13,7 @@ LIGHT is a customizable Android browser for phones and tablets, built with Flutt
 - Chromium-based page rendering using the Android System WebView supplied by the device.
 - Address navigation with HTTP/HTTPS validation. Search text is not silently sent to an unrelated provider.
 - Local bookmarks and browsing history.
+- Lightweight multi-tab browsing with separate URLs per tab. Switching tabs recreates the WebView at its last URL; the per-tab back/forward stack is not retained.
 - Android DownloadManager integration: downloads are saved to the device's public Downloads folder and Android shows download notifications.
 - Download list inside LIGHT, with open and remove actions.
 - Clear browsing data control for local history, WebView cache and website cookies. Bookmarks and notes are retained.
@@ -29,7 +30,7 @@ LIGHT is a customizable Android browser for phones and tablets, built with Flutt
 - Chrome .crx and Firefox .xpi extension compatibility is not implemented. The JavaScript content-script feature is limited and is not a full extension runtime.
 - Downloads requiring website login/session cookies may not work through Android DownloadManager. Some blob-based downloads and sites with custom download flows may also be unsupported.
 - Cloud sync currently covers bookmarks and appearance/widget configuration only; browsing history, downloads and imported scripts are intentionally not uploaded.
-- Multi-tab browsing and tab session restoration are not implemented yet; the current browser view is single-tab.
+- Tab switching restores each tab's last URL, but does not retain each tab's in-page back/forward history or full session state.
 - Drag-to-rearrange/resize panels and a complete layout editor are not implemented.
 - There is no password manager.
 - There is no Windows installer or Android TV release.
