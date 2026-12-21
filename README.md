@@ -19,6 +19,7 @@ LIGHT is a customizable Android browser for phones and tablets, built with Flutt
 - Custom home widgets, local notes and desktop-site mode.
 - Stock, still-image, animated and muted looping video wallpapers.
 - Theme controls for accent colour, HEX input, opacity and font selection.
+- Supabase email/password accounts and per-user cloud backup/restore for bookmarks, appearance, widgets and custom widgets. Cloud sync uses a dedicated RLS-protected row per authenticated user; history, downloads and imported scripts remain local.
 - Experimental JavaScript content scripts with per-domain approval and enable/disable controls.
 - In-app privacy policy and terms information pages.
 
@@ -27,7 +28,7 @@ LIGHT is a customizable Android browser for phones and tablets, built with Flutt
 - LIGHT's own search crawler, index and ranking service are not connected. Search queries show an honest unavailable message instead of being silently redirected.
 - Chrome .crx and Firefox .xpi extension compatibility is not implemented. The JavaScript content-script feature is limited and is not a full extension runtime.
 - Downloads requiring website login/session cookies may not work through Android DownloadManager. Some blob-based downloads and sites with custom download flows may also be unsupported.
-- There is no cloud account, Supabase login or cross-device sync.
+- Cloud sync currently covers bookmarks and appearance/widget configuration only; browsing history, downloads and imported scripts are intentionally not uploaded.
 - Multi-tab browsing and tab session restoration are not implemented yet; the current browser view is single-tab.
 - Drag-to-rearrange/resize panels and a complete layout editor are not implemented.
 - There is no password manager.
