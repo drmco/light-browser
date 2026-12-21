@@ -353,6 +353,15 @@ class _ThemeState extends State<ThemeStudio> {
         ])),
         const SizedBox(height: 18),
         Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFF080808), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFF242424))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('INTERFACE SURFACES', style: TextStyle(letterSpacing: 1.5)),
+        const SizedBox(height: 8),
+        TextField(key: ValueKey('background-${v.background}'), controller: TextEditingController(text: '#${(v.background & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'), decoration: const InputDecoration(labelText: 'Background HEX'), onSubmitted: (s) { final x = int.tryParse(s.trim().replaceAll('#', ''), radix: 16); if (x != null && x <= 0xFFFFFF) { v.background = 0xFF000000 | x; save(); } }),
+        TextField(key: ValueKey('surface-${v.surface}'), controller: TextEditingController(text: '#${(v.surface & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'), decoration: const InputDecoration(labelText: 'Panel / tile HEX'), onSubmitted: (s) { final x = int.tryParse(s.trim().replaceAll('#', ''), radix: 16); if (x != null && x <= 0xFFFFFF) { v.surface = 0xFF000000 | x; save(); } }),
+        const SizedBox(height: 8),
+        Row(children: [Expanded(child: OutlinedButton(onPressed: () { v.background = 0xFF000000; save(); }, child: const Text('Pure black'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () { v.surface = 0xFF0A0A0A; save(); }, child: const Text('Soft panels')))]),
+        ])),
+        const SizedBox(height: 18),
+        Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFF080808), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFF242424))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('HOMEPAGE WIDGETS  ·  DRAG TO REORDER', style: TextStyle(letterSpacing: 1.2)),
         ReorderableListView(
           shrinkWrap: true,
