@@ -112,35 +112,167 @@ Future<void> clearBrowserData()async{
 Future<void> recordVisit(WebUri? raw) async {final value=raw?.toString()??'';if(value.isEmpty||!value.startsWith('https://'))return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.history.removeWhere((e)=>e['url']==value);next.history.insert(0,{'url':value,'title':title,'visited':DateTime.now().toIso8601String()});if(next.history.length>300)next.history.removeRange(300,next.history.length);await widget.onSave(next);}
 Future<void> addBookmark() async {final value=url??'';if(value.isEmpty)return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.bookmarks.removeWhere((e)=>e['url']==value);next.bookmarks.insert(0,{'url':value,'title':title,'added':DateTime.now().toIso8601String()});await widget.onSave(next);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bookmark saved on this device.')));}
 Future<void> injectScripts(WebUri? raw) async {final uri=Uri.tryParse(raw?.toString()??'');if(uri==null||uri.scheme!='https')return;for(final item in widget.p.scripts){final host=item['host']??'';if(item['enabled']=='true'&&host.isNotEmpty&&(uri.host==host||uri.host.endsWith('.$host'))){final code=item['code']??'';if(code.isNotEmpty)await web?.evaluateJavascript(source:code);}}}
-Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Account':push(LightAccountPage(onCloudSync:uploadSync,onCloudRestore:restoreSync));break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave,onClear:clearBrowserData));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(SavedDownloads(items:widget.p.downloads,onOpen:(item)async{try{await const MethodChannel('light/download').invokeMethod('open',{'id':int.parse(item['id']??'0'),'mimeType':item['mime']??'*/*'});}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download is not ready or cannot be opened.')));}},onRemove:(item)async{final id=int.tryParse(item['id']??'');if(id!=null){try{await const MethodChannel('light/download').invokeMethod('remove',{'id':id});}catch(_){}}final n=widget.p.copy();n.downloads.removeWhere((e)=>e['id']==item['id']);await widget.onSave(n);}));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(()=>{url=null;if(activeTab>=0)tabs[activeTab].url=null;web=null;});address.clear();break;}return Future.value();}
+Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Account':push(LightAccountPage(onCloudSync:uploadSync,onCloudRestore:restoreSync));break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave,onClear:clearBrowserData));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(SavedDownloads(items:widget.p.downloads,onOpen:(item)async{try{await const MethodChannel('light/download').invokeMethod('open',{'id':int.parse(item['id']??'0'),'mimeType':item['mime']??'*/*'});}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download is not ready or cannot be opened.')));}},onRemove:(item)async{final id=int.tryParse(item['id']??'');if(id!=null){try{await const MethodChannel('light/download').invokeMethod('remove',{'id':id});}catch(_){}}final n=widget.p.copy();n.downloads.removeWhere((e)=>e['id']==item['id']);await widget.onSave(n);}));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(() { url=null; if(activeTab>=0)tabs[activeTab].url=null; web=null; });address.clear();break;}return Future.value();}
 Future<void> addWidget()async{final a=TextEditingController(),b=TextEditingController();String type='Link';final ok=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,s)=>AlertDialog(title:const Text('Add custom widget'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<String>(value:type,items:['Link','Note'].map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(),onChanged:(v)=>s(()=>type=v??'Link')),TextField(controller:a,decoration:const InputDecoration(labelText:'Title')),TextField(controller:b,decoration:InputDecoration(labelText:type=='Link'?'URL':'Text'))]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Add'))])));if(ok==true&&a.text.trim().isNotEmpty&&b.text.trim().isNotEmpty){final n=widget.p.copy();n.customWidgets.add({'title':a.text.trim(),'value':b.text.trim(),'type':type});await widget.onSave(n);}a.dispose();b.dispose();}
 @override void dispose(){address.dispose();super.dispose();}
-@override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:const Color(0xFF000000),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.search)))))]),actions:[if(url!=null)IconButton(onPressed:addBookmark,tooltip:'Save bookmark',icon:const Icon(Icons.bookmark_add_outlined)),IconButton(onPressed:newTab,tooltip:'New tab',icon:const Icon(Icons.add_box_outlined)),IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:Column(children:[if(tabs.isNotEmpty)SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,children:[for(int i=0;i<tabs.length;i++)Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:4),child:Container(width:150,decoration:BoxDecoration(color:i==activeTab?const Color(0xFF202020):const Color(0xFF0A0A0A),borderRadius:BorderRadius.circular(12),border:Border.all(color:i==activeTab?Colors.white24:Colors.white10)),child:Row(children:[Expanded(child:InkWell(onTap:()=>switchTab(i),child:Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),child:Text(tabs[i].title,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:12,color:i==activeTab?Colors.white:Colors.white60))))),IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints.tightFor(width:34,height:34),onPressed:()=>closeTab(i),icon:const Icon(Icons.close,size:15))])))])),Expanded(child:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(key:ValueKey('light-tab-${tabs.isEmpty?0:tabs[activeTab].id}'),initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop,useOnDownloadStart:true),onWebViewCreated:(v)=>web=v,
-onDownloadStartRequest:(controller,request)async{
- final uri=request.url;
- if(!['http','https'].contains(uri.scheme)){
-   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download link is not supported.')));
-   return;
- }
- final rawName=request.suggestedFilename??(uri.pathSegments.isNotEmpty?uri.pathSegments.last:'download');
- final safeName=rawName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'),'_').trim().replaceAll(' ','_');
- final filename=safeName.isEmpty?'download':safeName;
- try{
-   final id=await const MethodChannel('light/download').invokeMethod<int>('enqueue',{
-     'url':uri.toString(),'filename':filename,'mimeType':request.mimeType??'application/octet-stream'
-   });
-   if(id!=null){
-     final n=widget.p.copy();
-     n.downloads.insert(0,{'id':'$id','name':filename,'url':uri.toString(),'mime':request.mimeType??'*/*','date':DateTime.now().toIso8601String()});
-     await widget.onSave(n);
-     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Downloading $filename. Check Downloads for progress.')));
-   }
- }catch(_){
-   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not start this download.')));
- }
-},
-onReceivedServerTrustAuthRequest:(controller,challenge)async=>ServerTrustAuthResponse(action:ServerTrustAuthResponseAction.CANCEL),
-onLoadStart:(v,u){if(mounted)setState(() { busy=true; address.text=u?.toString()??address.text;if(activeTab>=0&&u!=null)tabs[activeTab].url=u.toString(); });},onLoadStop:(v,u) async {final title=await v.getTitle();if(mounted)setState(() { busy=false; address.text=u?.toString()??address.text;if(activeTab>=0){tabs[activeTab].url=u?.toString()??tabs[activeTab].url;tabs[activeTab].title=(title?.trim().isNotEmpty==true?title!:u?.host??'Tab');} });await recordVisit(u);await injectScripts(u);},onProgressChanged:(v,n){if(mounted)setState(()=>busy=n<100);} ))])]),bottomNavigationBar:url==null?null:SafeArea(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[IconButton(onPressed:()=>web?.goBack(),icon:const Icon(Icons.arrow_back)),IconButton(onPressed:()=>web?.goForward(),icon:const Icon(Icons.arrow_forward)),IconButton(onPressed:()=>setState(()=>url=null),icon:const Icon(Icons.home)),IconButton(onPressed:()=>web?.reload(),icon:const Icon(Icons.refresh))])));}}
+@override
+Widget build(BuildContext c) {
+  final p = widget.p;
+  return Scaffold(
+    appBar: AppBar(
+      backgroundColor: const Color(0xFF000000),
+      title: Row(children: [
+        Text('LIGHT', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w900, color: Color(p.accent))),
+        const SizedBox(width: 10),
+        Expanded(child: TextField(
+          controller: address,
+          textInputAction: TextInputAction.go,
+          onSubmitted: (_) => go(),
+          decoration: InputDecoration(
+            hintText: 'Search or enter address',
+            filled: true,
+            fillColor: Color(p.background),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            suffixIcon: IconButton(onPressed: go, icon: const Icon(Icons.search)),
+          ),
+        )),
+      ]),
+      actions: [
+        if (url != null) IconButton(onPressed: addBookmark, tooltip: 'Save bookmark', icon: const Icon(Icons.bookmark_add_outlined)),
+        IconButton(onPressed: newTab, tooltip: 'New tab', icon: const Icon(Icons.add_box_outlined)),
+        IconButton(onPressed: () => tap('Extensions'), icon: const Icon(Icons.extension_outlined)),
+      ],
+    ),
+    body: Column(children: [
+      if (tabs.isNotEmpty)
+        SizedBox(
+          height: 44,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (int i = 0; i < tabs.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Container(
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: i == activeTab ? const Color(0xFF202020) : const Color(0xFF0A0A0A),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: i == activeTab ? Colors.white24 : Colors.white10),
+                    ),
+                    child: Row(children: [
+                      Expanded(child: InkWell(
+                        onTap: () => switchTab(i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          child: Text(tabs[i].title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: i == activeTab ? Colors.white : Colors.white60)),
+                        ),
+                      )),
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                        onPressed: () => closeTab(i),
+                        icon: const Icon(Icons.close, size: 15),
+                      ),
+                    ]),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      Expanded(
+        child: url == null
+            ? Home(p: p, notice: notice, onTap: tap, onAdd: addWidget, onWallpaper: () => push(Wallpapers(p: p, onSave: widget.onSave)))
+            : Column(children: [
+                if (busy) const LinearProgressIndicator(),
+                Expanded(child: InAppWebView(
+                  key: ValueKey('light-tab-${tabs[activeTab].id}'),
+                  initialUrlRequest: URLRequest(url: WebUri(url!)),
+                  initialSettings: InAppWebViewSettings(
+                    javaScriptEnabled: true,
+                    thirdPartyCookiesEnabled: false,
+                    useWideViewPort: p.desktop,
+                    loadWithOverviewMode: p.desktop,
+                    useOnDownloadStart: true,
+                  ),
+                  onWebViewCreated: (v) => web = v,
+                  onDownloadStartRequest: (controller, request) async {
+                    final uri = request.url;
+                    if (!['http', 'https'].contains(uri.scheme)) {
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This download link is not supported.')));
+                      return;
+                    }
+                    final rawName = request.suggestedFilename ?? (uri.pathSegments.isNotEmpty ? uri.pathSegments.last : 'download');
+                    final safeName = rawName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_').trim().replaceAll(' ', '_');
+                    final filename = safeName.isEmpty ? 'download' : safeName;
+                    try {
+                      final id = await const MethodChannel('light/download').invokeMethod<int>('enqueue', {
+                        'url': uri.toString(),
+                        'filename': filename,
+                        'mimeType': request.mimeType ?? 'application/octet-stream',
+                      });
+                      if (id != null) {
+                        final n = widget.p.copy();
+                        n.downloads.insert(0, {
+                          'id': '$id',
+                          'name': filename,
+                          'url': uri.toString(),
+                          'mime': request.mimeType ?? '*/*',
+                          'date': DateTime.now().toIso8601String(),
+                        });
+                        await widget.onSave(n);
+                        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Downloading $filename. Check Downloads for progress.')));
+                      }
+                    } catch (_) {
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not start this download.')));
+                    }
+                  },
+                  onReceivedServerTrustAuthRequest: (controller, challenge) async =>
+                      ServerTrustAuthResponse(action: ServerTrustAuthResponseAction.CANCEL),
+                  onLoadStart: (v, u) {
+                    if (mounted) setState(() {
+                      busy = true;
+                      address.text = u?.toString() ?? address.text;
+                      if (activeTab >= 0 && u != null) tabs[activeTab].url = u.toString();
+                    });
+                  },
+                  onLoadStop: (v, u) async {
+                    final title = await v.getTitle();
+                    if (mounted) setState(() {
+                      busy = false;
+                      address.text = u?.toString() ?? address.text;
+                      if (activeTab >= 0) {
+                        tabs[activeTab].url = u?.toString() ?? tabs[activeTab].url;
+                        final resolved = title?.trim();
+                        tabs[activeTab].title = resolved?.isNotEmpty == true ? resolved! : (u?.host ?? 'Tab');
+                      }
+                    });
+                    await recordVisit(u);
+                    await injectScripts(u);
+                  },
+                  onProgressChanged: (v, n) {
+                    if (mounted) setState(() => busy = n < 100);
+                  },
+                )),
+              ]),
+      ),
+    ]),
+    bottomNavigationBar: url == null
+        ? null
+        : SafeArea(child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(onPressed: () => web?.goBack(), icon: const Icon(Icons.arrow_back)),
+              IconButton(onPressed: () => web?.goForward(), icon: const Icon(Icons.arrow_forward)),
+              IconButton(onPressed: () => setState(() { url = null; if (activeTab >= 0) tabs[activeTab].url = null; }), icon: const Icon(Icons.home)),
+              IconButton(onPressed: () => web?.reload(), icon: const Icon(Icons.refresh)),
+            ],
+          )),
+  );
+}
+
 class Home extends StatefulWidget{const Home({super.key,required this.p,required this.onTap,required this.onAdd,required this.onWallpaper,this.notice});final P p;final Future<void> Function(String) onTap;final VoidCallback onAdd,onWallpaper;final String? notice;@override State<Home> createState()=>_HomeState();}
 class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   late final AnimationController a = AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
