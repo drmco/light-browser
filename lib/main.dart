@@ -16,7 +16,7 @@ import 'account.dart';
 
 Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); await initializeLightCloud(); runApp(const LightApp()); }
 class P{
- int accent=0xFFFFAD1F,background=0xFF000000,surface=0xFF090909;
+ int accent=0xFFEDEDED,background=0xFF000000,surface=0xFF000000;
  String wallpaper='Mono',custom='',video='',font='Roboto';bool live=false,desktop=false;
  List<Map<String,String>> scripts=[];
  List<Map<String,String>> bookmarks=[],history=[],downloads=[];
@@ -28,7 +28,7 @@ class P{
  Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));await s.setString('downloads',jsonEncode(downloads));}
 }
 class LightApp extends StatefulWidget{const LightApp({super.key});@override State<LightApp> createState()=>_AppState();}
-class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:const Color(0xFF000000),canvasColor:const Color(0xFF000000),cardColor:const Color(0xFF0A0A0A),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:const Color(0xFF090909))),home:Browser(p:p,onSave:save));}
+class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:const Color(0xFF000000),canvasColor:const Color(0xFF000000),cardColor:const Color(0xFF0A0A0A),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:const Color(0xFF000000))),home:Browser(p:p,onSave:save));}
 class Browser extends StatefulWidget{const Browser({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Browser> createState()=>_BrowserState();}
 class _BrowserState extends State<Browser>{final address=TextEditingController();InAppWebViewController? web;String? url,notice;bool busy=false;void push(Widget w)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>w));
 Future<void> go()async{
@@ -37,7 +37,7 @@ Future<void> go()async{
  final parsed=Uri.tryParse(x);
  if(parsed==null){setState(()=>notice='That address is not valid.');return;}
  final looksLikeAddress=x.contains('.')&&!x.contains(' ');
- if(!parsed.hasScheme&&!looksLikeAddress){final target='https://www.google.com/search?q=${Uri.encodeQueryComponent(x)}';setState((){url=target;notice='Using Google temporarily. LIGHT Search is not connected yet.';busy=true;});await web?.loadUrl(urlRequest:URLRequest(url:WebUri(target)));return;}
+ if(!parsed.hasScheme&&!looksLikeAddress){final target='https://www.google.com/search?q=${Uri.encodeQueryComponent(x)}';setState((){url=target;notice='Search powered by Google for now. LIGHT Search is not connected yet.';busy=true;});await web?.loadUrl(urlRequest:URLRequest(url:WebUri(target)));return;}
  final target=parsed.hasScheme?parsed.toString():'https://$x';
  final uri=Uri.tryParse(target);
  if(uri==null||!['http','https'].contains(uri.scheme)||uri.host.isEmpty){
@@ -113,16 +113,16 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         else
           CustomPaint(painter: StockPaint(p.wallpaper)),
         Container(color: Colors.black.withValues(alpha: .72)),
-        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF050505),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Customize',onPressed:()=>widget.onTap('Themes'),icon:const Icon(Icons.tune,color:Color(0xFFFFAD1F))),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
+        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Customize',onPressed:()=>widget.onTap('Themes'),icon:const Icon(Icons.tune,color:Colors.white)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
           Row(children: [
             Row(children:[SvgPicture.asset('assets/light_logo.svg',width:38,height:38),const SizedBox(width:12),const Text('LIGHT',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:5,color:Colors.white))]),
             const Spacer(),
             IconButton(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper)),
             IconButton(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune)),
           ]),
-          const Text('A quieter way to browse.', style: TextStyle(color: Colors.white70, letterSpacing: .3)),
+          const Text('Private space. Open web.', style: TextStyle(color: Colors.white54, letterSpacing: .2)),
           const SizedBox(height: 18),
-          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withValues(alpha: .14)), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF171717), Color(0xFF050505)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('YOUR NEXT TAB STARTS HERE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white70)), const SizedBox(height: 10), const Text('The web,\nwith room to breathe.', style: TextStyle(fontSize: 27, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -.8)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
+          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Color(0xFF242424)), color: Color(0xFF080808)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('BROWSE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white54)), const SizedBox(height: 10), const Text('Search the web.\nGo anywhere.', style: TextStyle(fontSize: 25, height: 1.12, fontWeight: FontWeight.w600, letterSpacing: -.7)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper, size: 16), label: const Text('Wallpapers')), OutlinedButton.icon(onPressed: () => widget.onTap('Themes'), icon: const Icon(Icons.tune, size: 16), label: const Text('Appearance'))])])),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
           Row(children: [
@@ -192,13 +192,13 @@ class Tile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(23),
             border: Border.all(color: Colors.white.withValues(alpha: .13)),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF151515), Color(0xFF080808)]),
+            color: const Color(0xFF080808),
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Padding(
             padding: const EdgeInsets.all(15),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF171717), borderRadius: BorderRadius.circular(13)), child: Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: const Color(0xFFFFAD1F), size: 21)),
+              Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(12)), child: Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: Colors.white, size: 20)),
               const Spacer(),
               if (name == 'Clock')
                 StreamBuilder<DateTime>(
@@ -213,7 +213,7 @@ class Tile extends StatelessWidget {
     );
   }
 }
-List<Color> wallColors(String n)=>switch(n){'Nebula'=>[const Color(0xFF090D25),const Color(0xFF4D326F),const Color(0xFF111B3B)],'Glass tide'=>[const Color(0xFF082A3A),const Color(0xFF287C89),const Color(0xFF091A31)],'Solar'=>[const Color(0xFF341A32),const Color(0xFFB45D4E),const Color(0xFF202A46)],'Nocturne'=>[const Color(0xFF050913),const Color(0xFF17263D),const Color(0xFF090D19)],'Afterglow'=>[const Color(0xFF40223F),const Color(0xFFD47A68),const Color(0xFF202D4A)],'Dusk'=>[const Color(0xFF291B3D),const Color(0xFFB56C62)],'Deep ocean'=>[const Color(0xFF061B2A),const Color(0xFF126477)],'Mono'=>[const Color(0xFF050505),const Color(0xFF42464C)],'Dream'=>[const Color(0xFF182E4A),const Color(0xFF766A9B)],_=>[const Color(0xFF071B2B),const Color(0xFF167D83),const Color(0xFF151B39)]};
+List<Color> wallColors(String n)=>switch(n){'Nebula'=>[const Color(0xFF090D25),const Color(0xFF4D326F),const Color(0xFF111B3B)],'Glass tide'=>[const Color(0xFF082A3A),const Color(0xFF287C89),const Color(0xFF091A31)],'Solar'=>[const Color(0xFF341A32),const Color(0xFFB45D4E),const Color(0xFF202A46)],'Nocturne'=>[const Color(0xFF050913),const Color(0xFF17263D),const Color(0xFF090D19)],'Afterglow'=>[const Color(0xFF40223F),const Color(0xFFD47A68),const Color(0xFF202D4A)],'Dusk'=>[const Color(0xFF291B3D),const Color(0xFFB56C62)],'Deep ocean'=>[const Color(0xFF061B2A),const Color(0xFF126477)],'Mono'=>[const Color(0xFF000000),const Color(0xFF000000)],'Dream'=>[const Color(0xFF182E4A),const Color(0xFF766A9B)],_=>[const Color(0xFF071B2B),const Color(0xFF167D83),const Color(0xFF151B39)]};
 class LivePaint extends CustomPainter{LivePaint(this.colors,this.t);final List<Color> colors;final double t;@override void paint(Canvas c,Size s){final r=Offset.zero&s;c.drawRect(r,Paint()..shader=LinearGradient(colors:colors).createShader(r));for(int i=0;i<3;i++){final x=s.width*(.2+.6*(math.sin(t*6+i*2)+1)/2),y=s.height*(.2+.6*(math.cos(t*6+i*2)+1)/2),rad=s.shortestSide*.23,rect=Rect.fromCircle(center:Offset(x,y),radius:rad);c.drawCircle(Offset(x,y),rad,Paint()..shader=RadialGradient(colors:[colors[i%colors.length].withValues(alpha:.4),Colors.transparent]).createShader(rect));}}@override bool shouldRepaint(covariant LivePaint o)=>o.t!=t;}
 class ThemeStudio extends StatefulWidget {
   const ThemeStudio({super.key, required this.p, required this.onSave});
@@ -310,7 +310,7 @@ class _ThemeState extends State<ThemeStudio> {
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(
-      title: const Text('Theme Studio'),
+      title: const Text('Appearance'),
       actions: [
         IconButton(tooltip: 'Import theme', onPressed: busy ? null : importTheme, icon: const Icon(Icons.file_open)),
         IconButton(tooltip: 'Export theme', onPressed: busy ? null : exportTheme, icon: const Icon(Icons.ios_share)),
