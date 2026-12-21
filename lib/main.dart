@@ -90,9 +90,9 @@ Future<String> restoreSync() async {
  n.desktop=data['desktop']==true;
  n.glass=data['glass']!=false;
  n.glassColor=color('glassColor')??n.glassColor;
- if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(0.04,0.55);
- if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32);
- const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Account','Settings','Weather'];
+ if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(0.04,0.55).toDouble();
+ if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble().toDouble();
+ const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather'];
  if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where(allowedWidgets.contains).toSet().toList();
  if(data['customWidgets'] is List){
   n.customWidgets=(data['customWidgets'] as List).whereType<Map>().map((e)=>Map<String,String>.fromEntries(e.entries.map((v)=>MapEntry(v.key.toString(),v.value.toString())))).where((e)=>['Link','Note'].contains(e['type'])&&(e['title']??'').isNotEmpty&&(e['value']??'').isNotEmpty).take(20).toList();
@@ -358,7 +358,7 @@ class StockPaint extends CustomPainter {
  @override bool shouldRepaint(covariant StockPaint old)=>old.name!=name;
 }
 class Tile extends StatelessWidget {
-  const Tile(this.name, this.accent, this.onTap, {super.key, this.icon, this.surface = const Color(0xFF080808)});
+  const Tile(this.name, this.accent, this.onTap, {super.key, this.icon, this.surface = const Color(0xFF080808), this.glassBlur = 0});
   final String name;
   final Color accent;
   final VoidCallback onTap;
@@ -474,8 +474,8 @@ class _ThemeState extends State<ThemeStudio> {
       next.surface = readColor('surface', next.surface);
       next.glassColor = readColor('glassColor', next.glassColor);
       if (decoded['glass'] is bool) next.glass = decoded['glass'] as bool;
-      if (decoded['glassOpacity'] is num) next.glassOpacity = (decoded['glassOpacity'] as num).toDouble().clamp(0.04,0.55);
-      if (decoded['glassBlur'] is num) next.glassBlur = (decoded['glassBlur'] as num).toDouble().clamp(0,32);
+      if (decoded['glassOpacity'] is num) next.glassOpacity = (decoded['glassOpacity'] as num).toDouble().clamp(0.04,0.55).toDouble();
+      if (decoded['glassBlur'] is num) next.glassBlur = (decoded['glassBlur'] as num).toDouble().clamp(0,32).toDouble();
       final font = decoded['font'];
       if (font is String && ['Roboto', 'serif', 'monospace'].contains(font)) next.font = font;
       final wallpaper = decoded['wallpaper'];
@@ -758,19 +758,24 @@ class _ExtState extends State<Extensions> {
         ),
       );
 }
-class Settings extends StatelessWidget{
+class Settings extends StatefulWidget{
  const Settings({super.key,required this.p,required this.onSave,required this.onClear});
  final P p;final Future<void> Function(P) onSave;final Future<void> Function() onClear;
+ @override State<Settings> createState()=>_SettingsState();
+}
+class _SettingsState extends State<Settings>{
+ late P p=widget.p.copy();
+ Future<void> save(P next)async{await widget.onSave(next);if(mounted)setState(()=>p=next);}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[
-  ListTile(leading:const Icon(Icons.palette_outlined),title:const Text('Appearance & customization'),subtitle:const Text('Themes, colours, liquid glass, wallpaper and widgets'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStudio(p:p,onSave:onSave)))),
-  ListTile(leading:const Icon(Icons.wallpaper_outlined),title:const Text('Change wallpaper'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:p,onSave:onSave)))),
-  ListTile(leading:const Icon(Icons.storefront_outlined),title:const Text('Theme store'),subtitle:const Text('Browse, apply and publish community themes for free'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStorePage(p:p,onSave:onSave)))),
+  ListTile(leading:const Icon(Icons.palette_outlined),title:const Text('Appearance & customization'),subtitle:const Text('Themes, colours, liquid glass, wallpaper and widgets'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStudio(p:p,onSave:save)))),
+  ListTile(leading:const Icon(Icons.wallpaper_outlined),title:const Text('Change wallpaper'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:p,onSave:save)))),
+  ListTile(leading:const Icon(Icons.storefront_outlined),title:const Text('Theme store'),subtitle:const Text('Browse, apply and publish community themes for free'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStorePage(p:p,onSave:save)))),
   ListTile(leading:const Icon(Icons.music_note),title:const Text('Music player'),subtitle:const Text('Open the BitChord web player'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const MusicPlayer()))),
-  SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;onSave(n);}),
+  SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;save(n);}),
   const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),
   const ListTile(title:Text('LIGHT Search'),subtitle:Text('Independent search index is not connected.')),
   const ListTile(title:Text('Extensions'),subtitle:Text('LIGHT JavaScript content scripts; Chrome and Firefox packages are not supported.')),
-  ListTile(leading:const Icon(Icons.cleaning_services_outlined),title:const Text('Clear browsing data'),subtitle:const Text('Clear history, cache and cookies. Bookmarks stay.'),onTap:()async{final ok=await showDialog<bool>(context:c,builder:(d)=>AlertDialog(title:const Text('Clear browsing data?'),content:const Text('This removes local history, cached files and website cookies. Bookmarks and notes are kept.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Clear data'))]));if(ok==true)await onClear();}),
+  ListTile(leading:const Icon(Icons.cleaning_services_outlined),title:const Text('Clear browsing data'),subtitle:const Text('Clear history, cache and cookies. Bookmarks stay.'),onTap:()async{final ok=await showDialog<bool>(context:c,builder:(d)=>AlertDialog(title:const Text('Clear browsing data?'),content:const Text('This removes local history, cached files and website cookies. Bookmarks and notes are kept.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Clear data'))]));if(ok==true)await widget.onClear();}),
   ListTile(leading:const Icon(Icons.privacy_tip_outlined),title:const Text('Privacy policy'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const PolicyPage(privacy:true)))),
   ListTile(leading:const Icon(Icons.description_outlined),title:const Text('Terms of use'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const PolicyPage(privacy:false)))),
  ]));
@@ -781,8 +786,8 @@ class ThemeStorePage extends StatefulWidget{
  @override State<ThemeStorePage> createState()=>_ThemeStoreState();
 }
 class _ThemeStoreState extends State<ThemeStorePage>{
- bool loading=true;String? error;List<Map<String,dynamic>> themes=[];
- @override void initState(){super.initState();load();}
+ bool loading=true;String? error;List<Map<String,dynamic>> themes=[];late P current;
+ @override void initState(){super.initState();current=widget.p.copy();load();}
  Future<void> load()async{setState(()=>loading=true);try{final rows=await lightSupabase.from('light_themes').select('id,user_id,name,description,theme,created_at').order('created_at',ascending:false).limit(60);themes=(rows as List).map((e)=>Map<String,dynamic>.from(e as Map)).toList();error=null;}catch(e){error='Could not load the theme store. Check your connection and try again.';}if(mounted)setState(()=>loading=false);}
  Future<void> publish()async{
   final user=lightSupabase.auth.currentUser;if(user==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to publish a theme.')));return;}
@@ -790,20 +795,20 @@ class _ThemeStoreState extends State<ThemeStorePage>{
   final ok=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Publish your theme'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:name,maxLength:32,decoration:const InputDecoration(labelText:'Theme name')),TextField(controller:description,maxLength:160,decoration:const InputDecoration(labelText:'Description'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Publish free'))]));
   if(ok!=true){name.dispose();description.dispose();return;}
   final title=name.text.trim();if(title.length<2){name.dispose();description.dispose();ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Theme name must be at least 2 characters.')));return;}
-  final p=widget.p;
+  final p=current;
   final theme={'accent':p.accent,'background':p.background,'surface':p.surface,'glass':p.glass,'glassColor':p.glassColor,'glassOpacity':p.glassOpacity,'glassBlur':p.glassBlur,'font':p.font,'wallpaper':p.wallpaper,'live':false,'desktop':p.desktop,'widgets':p.widgets,'customWidgets':p.customWidgets};
   try{await lightSupabase.from('light_themes').insert({'user_id':user.id,'name':title,'description':description.text.trim(),'theme':theme});if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Theme published to the free community store.')));await load();}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not publish. Sign in and check your connection.')));}
   name.dispose();description.dispose();
  }
  Future<void> applyTheme(Map<String,dynamic> row)async{
-  final raw=row['theme'];if(raw is! Map)return;final data=Map<String,dynamic>.from(raw);final n=widget.p.copy();
+  final raw=row['theme'];if(raw is! Map)return;final data=Map<String,dynamic>.from(raw);final n=current.copy();
   int color(String k,int old)=>data[k] is num?(data[k] as num).toInt():old;
   n.accent=color('accent',n.accent);n.background=color('background',n.background);n.surface=color('surface',n.surface);n.glassColor=color('glassColor',n.glassColor);
-  if(data['glass'] is bool)n.glass=data['glass'];if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(.04,.55);if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32);
+  if(data['glass'] is bool)n.glass=data['glass'];if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(.04,.55).toDouble();if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32);
   if(['Roboto','serif','monospace'].contains(data['font']))n.font=data['font'];
   const walls=['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'];if(walls.contains(data['wallpaper']))n.wallpaper=data['wallpaper'];
   if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where((x)=>['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Settings'].contains(x)).toSet().toList();
-  await widget.onSave(n);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${row['name']} applied.')));
+  await widget.onSave(n);if(mounted){setState(()=>current=n);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${row['name']} applied.')));}
  }
  Future<void> removeTheme(Map<String,dynamic> row)async{try{await lightSupabase.from('light_themes').delete().eq('id',row['id']);await load();}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not remove this theme.')));}}
  @override Widget build(BuildContext c){final uid=lightSupabase.auth.currentUser?.id;return Scaffold(appBar:AppBar(title:const Text('LIGHT Theme Store'),actions:[IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),floatingActionButton:FloatingActionButton.extended(onPressed:publish,icon:const Icon(Icons.cloud_upload_outlined),label:const Text('Publish theme')),body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(error!),TextButton(onPressed:load,child:const Text('Retry'))])):themes.isEmpty?const Center(child:Text('No community themes yet. Be the first to publish one.')):ListView.builder(padding:const EdgeInsets.fromLTRB(16,16,16,90),itemCount:themes.length,itemBuilder:(c,i){final row=themes[i];final data=row['theme'] is Map?Map<String,dynamic>.from(row['theme'] as Map):<String,dynamic>{};final accent=data['accent'] is num?Color((data['accent'] as num).toInt()):Colors.blueGrey;return Card(child:ListTile(leading:CircleAvatar(backgroundColor:accent,child:const Icon(Icons.palette_outlined,color:Colors.white)),title:Text((row['name']??'Untitled').toString()),subtitle:Text((row['description']??'Community theme').toString(),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>applyTheme(row),trailing:uid!=null&&row['user_id']==uid?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>removeTheme(row)):const Icon(Icons.download_outlined)));}));}
