@@ -317,7 +317,7 @@ class _ThemeState extends State<ThemeStudio> {
       ],
     ),
     body: Row(children:[
-      NavigationRail(backgroundColor:const Color(0xFF050505),selectedIndex:2,labelType:NavigationRailLabelType.none,onDestinationSelected:(i){if(i==0)Navigator.pop(c);},destinations:const [NavigationRailDestination(icon:Icon(Icons.home_outlined),label:Text('Home')),NavigationRailDestination(icon:Icon(Icons.search),label:Text('Search')),NavigationRailDestination(icon:Icon(Icons.tune),label:Text('Customize')),NavigationRailDestination(icon:Icon(Icons.bookmark_outline),label:Text('Saved')),NavigationRailDestination(icon:Icon(Icons.person_outline),label:Text('Account'))]),
+      if (MediaQuery.sizeOf(c).width >= 600) NavigationRail(backgroundColor:const Color(0xFF050505),selectedIndex:2,labelType:NavigationRailLabelType.none,onDestinationSelected:(i){if(i==0)Navigator.pop(c);},destinations:const [NavigationRailDestination(icon:Icon(Icons.home_outlined),label:Text('Home')),NavigationRailDestination(icon:Icon(Icons.search),label:Text('Search')),NavigationRailDestination(icon:Icon(Icons.tune),label:Text('Customize')),NavigationRailDestination(icon:Icon(Icons.bookmark_outline),label:Text('Saved')),NavigationRailDestination(icon:Icon(Icons.person_outline),label:Text('Account'))]),
       Expanded(child:ListView(
       padding: const EdgeInsets.all(18),
       children: [
