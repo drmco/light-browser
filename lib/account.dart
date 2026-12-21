@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'light_cloud.dart';
 
 class LightAccountPage extends StatefulWidget {
-  const LightAccountPage({super.key});
+  const LightAccountPage({super.key, this.onCloudSync, this.onCloudRestore});
+  final Future<String> Function()? onCloudSync;
+  final Future<String> Function()? onCloudRestore;
   @override
   State<LightAccountPage> createState() => _LightAccountPageState();
 }
@@ -15,6 +17,20 @@ class _LightAccountPageState extends State<LightAccountPage> {
   bool create = false;
   bool reveal = false;
   String message = '';
+  String syncMessage = '';
+
+  Future<void> runCloudAction(Future<String> Function()? action) async {
+    if (action == null || loading) return;
+    setState(() { loading = true; syncMessage = ''; });
+    try {
+      final result = await action();
+      if (mounted) setState(() => syncMessage = result);
+    } catch (_) {
+      if (mounted) setState(() => syncMessage = 'Cloud sync failed. Check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -118,9 +134,25 @@ class _LightAccountPageState extends State<LightAccountPage> {
             ] else ...[
               const ListTile(
                 leading: Icon(Icons.sync),
-                title: Text('Cloud sync setup'),
-                subtitle: Text('Your account is connected. Sync options become available when cloud storage is configured.'),
+                title: Text('LIGHT Cloud Sync'),
+                subtitle: Text('Sync bookmarks, widgets and appearance. Browsing history, downloads and scripts stay on this device.'),
               ),
+              OutlinedButton.icon(
+                onPressed: loading ? null : () => runCloudAction(widget.onCloudSync),
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: Text(loading ? 'Working…' : 'Back up to cloud'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: loading ? null : () => runCloudAction(widget.onCloudRestore),
+                icon: const Icon(Icons.cloud_download_outlined),
+                label: const Text('Restore from cloud'),
+              ),
+              if (syncMessage.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(syncMessage, textAlign: TextAlign.center),
+              ],
+              const SizedBox(height: 12),
               OutlinedButton(onPressed: signOut, child: const Text('Sign out')),
             ],
             if (message.isNotEmpty) ...[
