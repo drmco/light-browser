@@ -154,7 +154,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           const SizedBox(height: 22),
           const Text('CHROMIUM ENGINE', style: TextStyle(letterSpacing: 2, fontSize: 11, color: Colors.white70)),
           const Text('LIGHT is the browser interface. Pages use Android System WebView, the Chromium-based engine provided by Android.', style: TextStyle(color: Colors.white70, height: 1.5)),
-        ])))])),
+        ]))])),
       ]);
     });
   }
@@ -391,6 +391,7 @@ class _ThemeState extends State<ThemeStudio> {
         OutlinedButton.icon(onPressed: importTheme, icon: const Icon(Icons.file_open), label: const Text('Import theme')),
       ],
     )),
+    ]),
   );
 }
 class HueWheel extends StatelessWidget{const HueWheel({super.key,required this.color,required this.onChanged});final Color color;final ValueChanged<int> onChanged;void pick(Offset p){final dx=p.dx-120,dy=p.dy-120,h=(math.atan2(dy,dx)*180/math.pi+360)%360;onChanged(0xFF000000|(HSVColor.fromAHSV(1,h,1,1).toColor().value&0xFFFFFF));}@override Widget build(BuildContext c)=>GestureDetector(onPanDown:(d)=>pick(d.localPosition),onPanUpdate:(d)=>pick(d.localPosition),child:CustomPaint(size:const Size(240,240),painter:WheelPaint(color)));}
