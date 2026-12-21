@@ -47,6 +47,51 @@ Future<void> go()async{
  setState(() { url=target; notice=null; busy=true; });
  await web?.loadUrl(urlRequest:URLRequest(url:WebUri(target)));
 }
+Future<String> uploadSync() async {
+ final user=lightSupabase.auth.currentUser;
+ if(user==null)return 'Sign in to your LIGHT account first.';
+ final p=widget.p;
+ final data=<String,dynamic>{
+  'version':1,
+  'accent':p.accent,'background':p.background,'surface':p.surface,
+  'wallpaper':p.wallpaper,'font':p.font,'live':p.live,'desktop':p.desktop,
+  'widgets':p.widgets,'customWidgets':p.customWidgets,'bookmarks':p.bookmarks,
+ };
+ await lightSupabase.from('light_browser_sync').upsert({
+  'user_id':user.id,'data':data,'updated_at':DateTime.now().toUtc().toIso8601String(),
+ },onConflict:'user_id');
+ return 'Backup completed. Bookmarks and appearance are stored in your account.';
+}
+Future<String> restoreSync() async {
+ final user=lightSupabase.auth.currentUser;
+ if(user==null)return 'Sign in to your LIGHT account first.';
+ final row=await lightSupabase.from('light_browser_sync').select('data').eq('user_id',user.id).maybeSingle();
+ if(row==null)return 'No LIGHT cloud backup exists for this account yet.';
+ final raw=row['data'];
+ if(raw is! Map)return 'The cloud backup has an invalid format.';
+ final data=Map<String,dynamic>.from(raw);
+ final n=widget.p.copy();
+ int? color(String key)=>data[key] is num?(data[key] as num).toInt():null;
+ n.accent=color('accent')??n.accent;
+ n.background=color('background')??n.background;
+ n.surface=color('surface')??n.surface;
+ const wallpapers=['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'];
+ const fonts=['Roboto','serif','monospace'];
+ if(wallpapers.contains(data['wallpaper']))n.wallpaper=data['wallpaper'] as String;
+ if(fonts.contains(data['font']))n.font=data['font'] as String;
+ n.live=data['live']==true;
+ n.desktop=data['desktop']==true;
+ const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Account','Settings','Weather'];
+ if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where(allowedWidgets.contains).toSet().toList();
+ if(data['customWidgets'] is List){
+  n.customWidgets=(data['customWidgets'] as List).whereType<Map>().map((e)=>Map<String,String>.fromEntries(e.entries.map((v)=>MapEntry(v.key.toString(),v.value.toString())))).where((e)=>['Link','Note'].contains(e['type'])&&(e['title']??'').isNotEmpty&&(e['value']??'').isNotEmpty).take(20).toList();
+ }
+ if(data['bookmarks'] is List){
+  n.bookmarks=(data['bookmarks'] as List).whereType<Map>().map((e)=>Map<String,String>.fromEntries(e.entries.map((v)=>MapEntry(v.key.toString(),v.value.toString())))).where((e){final u=Uri.tryParse(e['url']??'');return u!=null&&['http','https'].contains(u.scheme)&&u.host.isNotEmpty;}).take(500).toList();
+ }
+ await widget.onSave(n);
+ return 'Cloud backup restored. Your local history and downloads were left untouched.';
+}
 Future<void> clearBrowserData()async{
  await web?.clearCache();
  await web?.clearHistory();
@@ -62,7 +107,7 @@ Future<void> clearBrowserData()async{
 Future<void> recordVisit(WebUri? raw) async {final value=raw?.toString()??'';if(value.isEmpty||!value.startsWith('https://'))return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.history.removeWhere((e)=>e['url']==value);next.history.insert(0,{'url':value,'title':title,'visited':DateTime.now().toIso8601String()});if(next.history.length>300)next.history.removeRange(300,next.history.length);await widget.onSave(next);}
 Future<void> addBookmark() async {final value=url??'';if(value.isEmpty)return;final title=await web?.getTitle()??value;final next=widget.p.copy();next.bookmarks.removeWhere((e)=>e['url']==value);next.bookmarks.insert(0,{'url':value,'title':title,'added':DateTime.now().toIso8601String()});await widget.onSave(next);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bookmark saved on this device.')));}
 Future<void> injectScripts(WebUri? raw) async {final uri=Uri.tryParse(raw?.toString()??'');if(uri==null||uri.scheme!='https')return;for(final item in widget.p.scripts){final host=item['host']??'';if(item['enabled']=='true'&&host.isNotEmpty&&(uri.host==host||uri.host.endsWith('.$host'))){final code=item['code']??'';if(code.isNotEmpty)await web?.evaluateJavascript(source:code);}}}
-Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Account':push(const LightAccountPage());break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave,onClear:clearBrowserData));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(SavedDownloads(items:widget.p.downloads,onOpen:(item)async{try{await const MethodChannel('light/download').invokeMethod('open',{'id':int.parse(item['id']??'0'),'mimeType':item['mime']??'*/*'});}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download is not ready or cannot be opened.')));}},onRemove:(item)async{final id=int.tryParse(item['id']??'');if(id!=null){try{await const MethodChannel('light/download').invokeMethod('remove',{'id':id});}catch(_){}}final n=widget.p.copy();n.downloads.removeWhere((e)=>e['id']==item['id']);await widget.onSave(n);}));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(()=>url=null);address.clear();break;}return Future.value();}
+Future<void> tap(String x){if(x.contains('.')&&!x.contains(' ')){address.text=x;go();return Future.value();}switch(x){case 'Extensions':push(Extensions(p:widget.p,onSave:widget.onSave));break;case 'Themes':push(ThemeStudio(p:widget.p,onSave:widget.onSave));break;case 'Account':push(LightAccountPage(onCloudSync:uploadSync,onCloudRestore:restoreSync));break;case 'Settings':push(Settings(p:widget.p,onSave:widget.onSave,onClear:clearBrowserData));break;case 'Notes':push(const Notes());break;case 'Bookmarks':push(SavedPages(title:'Bookmarks',items:widget.p.bookmarks,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.bookmarks.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);}));break;case 'History':push(SavedPages(title:'History',items:widget.p.history,onOpen:(u){address.text=u;Navigator.pop(context);go();},onRemove:(item)async{final n=widget.p.copy();n.history.removeWhere((e)=>e['url']==item['url']);await widget.onSave(n);},onClear:()async{final n=widget.p.copy();n.history.clear();await widget.onSave(n);}));break;case 'Downloads':push(SavedDownloads(items:widget.p.downloads,onOpen:(item)async{try{await const MethodChannel('light/download').invokeMethod('open',{'id':int.parse(item['id']??'0'),'mimeType':item['mime']??'*/*'});}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('This download is not ready or cannot be opened.')));}},onRemove:(item)async{final id=int.tryParse(item['id']??'');if(id!=null){try{await const MethodChannel('light/download').invokeMethod('remove',{'id':id});}catch(_){}}final n=widget.p.copy();n.downloads.removeWhere((e)=>e['id']==item['id']);await widget.onSave(n);}));break;case 'Weather':push(const Info('Weather','Weather service is not connected.'));break;case 'Search':setState(()=>url=null);address.clear();break;}return Future.value();}
 Future<void> addWidget()async{final a=TextEditingController(),b=TextEditingController();String type='Link';final ok=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,s)=>AlertDialog(title:const Text('Add custom widget'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<String>(value:type,items:['Link','Note'].map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(),onChanged:(v)=>s(()=>type=v??'Link')),TextField(controller:a,decoration:const InputDecoration(labelText:'Title')),TextField(controller:b,decoration:InputDecoration(labelText:type=='Link'?'URL':'Text'))]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Add'))])));if(ok==true&&a.text.trim().isNotEmpty&&b.text.trim().isNotEmpty){final n=widget.p.copy();n.customWidgets.add({'title':a.text.trim(),'value':b.text.trim(),'type':type});await widget.onSave(n);}a.dispose();b.dispose();}
 @override void dispose(){address.dispose();super.dispose();}
 @override Widget build(BuildContext c){final p=widget.p;return Scaffold(appBar:AppBar(backgroundColor:const Color(0xFF000000),title:Row(children:[Text('LIGHT',style:TextStyle(letterSpacing:3,fontWeight:FontWeight.w900,color:Color(p.accent))),const SizedBox(width:10),Expanded(child:TextField(controller:address,textInputAction:TextInputAction.go,onSubmitted:(_)=>go(),decoration:InputDecoration(hintText:'Search or enter address',filled:true,fillColor:Color(p.background),border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:9),suffixIcon:IconButton(onPressed:go,icon:const Icon(Icons.search)))))]),actions:[if(url!=null)IconButton(onPressed:addBookmark,tooltip:'Save bookmark',icon:const Icon(Icons.bookmark_add_outlined)),IconButton(onPressed:()=>tap('Extensions'),icon:const Icon(Icons.extension_outlined))]),body:url==null?Home(p:p,notice:notice,onTap:tap,onAdd:addWidget,onWallpaper:()=>push(Wallpapers(p:p,onSave:widget.onSave))):Column(children:[if(busy)const LinearProgressIndicator(),Expanded(child:InAppWebView(initialUrlRequest:URLRequest(url:WebUri(url!)),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,thirdPartyCookiesEnabled:false,useWideViewPort:p.desktop,loadWithOverviewMode:p.desktop,useOnDownloadStart:true),onWebViewCreated:(v)=>web=v,
