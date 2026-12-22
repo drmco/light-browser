@@ -92,7 +92,7 @@ Future<String> restoreSync() async {
  n.glassColor=color('glassColor')??n.glassColor;
  if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(0.04,0.55).toDouble();
  if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble();
- const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather'];
+ const allowedWidgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Account','Settings','Weather'];
  if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where(allowedWidgets.contains).toSet().toList();
  if(data['customWidgets'] is List){
   n.customWidgets=(data['customWidgets'] as List).whereType<Map>().map((e)=>Map<String,String>.fromEntries(e.entries.map((v)=>MapEntry(v.key.toString(),v.value.toString())))).where((e)=>['Link','Note'].contains(e['type'])&&(e['title']??'').isNotEmpty&&(e['value']??'').isNotEmpty).take(20).toList();
@@ -820,7 +820,7 @@ class _ThemeStoreState extends State<ThemeStorePage>{
   if(data['glass'] is bool)n.glass=data['glass'];if(data['glassOpacity'] is num)n.glassOpacity=(data['glassOpacity'] as num).toDouble().clamp(.04,.55).toDouble();if(data['glassBlur'] is num)n.glassBlur=(data['glassBlur'] as num).toDouble().clamp(0,32).toDouble();
   if(['Roboto','serif','monospace'].contains(data['font']))n.font=data['font'];
   const walls=['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'];if(walls.contains(data['wallpaper']))n.wallpaper=data['wallpaper'];
-  if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where((x)=>['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Settings'].contains(x)).toSet().toList();
+  if(data['widgets'] is List)n.widgets=(data['widgets'] as List).whereType<String>().where((x)=>['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'].contains(x)).toSet().toList();
   await widget.onSave(n);if(mounted){setState(()=>current=n);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${row['name']} applied.')));}
  }
  Future<void> removeTheme(Map<String,dynamic> row)async{try{await lightSupabase.from('light_themes').delete().eq('id',row['id']);await load();}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not remove this theme.')));}}
