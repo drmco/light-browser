@@ -32,8 +32,8 @@ class P{
 class LightApp extends StatefulWidget{const LightApp({super.key});@override State<LightApp> createState()=>_AppState();}
 class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:Color(p.background),canvasColor:Color(p.background),cardColor:Color(p.surface),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:Color(p.surface))),home:Browser(p:p,onSave:save));}
 class Browser extends StatefulWidget{const Browser({super.key,required this.p,required this.onSave});final P p;final Future<void> Function(P) onSave;@override State<Browser> createState()=>_BrowserState();}
-class _LightTab { _LightTab({required this.id,this.url}) : title = 'New tab'; final int id; String? url; String title; }
-class _BrowserState extends State<Browser>{final address=TextEditingController();InAppWebViewController? web;String? url,notice;bool busy=false;final List<_LightTab> tabs=[];int activeTab=-1,nextTabId=1;void push(Widget w)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>w));
+class _LightTab { _LightTab({required this.id,this.url}) : title = 'New tab'; final int id; String? url; String title; String group='Ungrouped'; }
+class _BrowserState extends State<Browser>{final address=TextEditingController();InAppWebViewController? web;String? url,notice;bool busy=false;final List<_LightTab> tabs=[];final List<String> tabGroups=['Ungrouped'];int activeTab=-1,nextTabId=1;void push(Widget w)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>w));
 void _setActiveUrl(String target){if(activeTab<0){tabs.add(_LightTab(id:nextTabId++,url:target));activeTab=tabs.length-1;}else{tabs[activeTab].url=target;}url=target;}
 void newTab(){setState((){tabs.add(_LightTab(id:nextTabId++));activeTab=tabs.length-1;url=null;web=null;busy=false;notice=null;address.clear();});}
 void switchTab(int index){if(index<0||index>=tabs.length||index==activeTab)return;setState((){activeTab=index;url=tabs[index].url;web=null;busy=false;notice=null;address.text=url??'';});}
@@ -172,10 +172,23 @@ Widget build(BuildContext c) {
                         onTap: () => switchTab(i),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                          child: Text(tabs[i].title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: i == activeTab ? Colors.white : Colors.white60)),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tabs[i].title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: i == activeTab ? Colors.white : Colors.white60)), Text(tabs[i].group, maxLines: 1, style: const TextStyle(fontSize: 9, color: Colors.white38))]),
                         ),
                       )),
+                      PopupMenuButton<String>(
+                        tooltip: 'Move tab to group',
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.folder_outlined, size: 17),
+                        onSelected: (group) async {
+                          if (group == '__new__') {
+                            final name = TextEditingController();
+                            final created = await showDialog<bool>(context: c, builder: (d) => AlertDialog(title: const Text('New tab group'), content: TextField(controller: name, autofocus: true, maxLength: 24, decoration: const InputDecoration(labelText: 'Group name')), actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Create'))]));
+                            final value = name.text.trim(); name.dispose();
+                            if (created == true && value.isNotEmpty && mounted) setState(() { if (!tabGroups.contains(value)) tabGroups.add(value); tabs[i].group = value; });
+                          } else if (mounted) setState(() => tabs[i].group = group);
+                        },
+                        itemBuilder: (_) => [for (final group in tabGroups) PopupMenuItem(value: group, child: Text(group)), const PopupMenuDivider(), const PopupMenuItem(value: '__new__', child: Text('Create new group'))],
+                      ),
                       IconButton(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(width: 34, height: 34),
