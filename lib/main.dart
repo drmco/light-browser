@@ -147,8 +147,8 @@ Widget build(BuildContext c) {
         )),
       ]),
       actions: [
-        if (url != null) IconButton(onPressed: addBookmark, tooltip: 'Save bookmark', icon: const Icon(Icons.bookmark_add_outlined)),
         IconButton(onPressed: newTab, tooltip: 'New tab', icon: const Icon(Icons.add_box_outlined)),
+        if (url != null) IconButton(onPressed: addBookmark, tooltip: 'Save bookmark', icon: const Icon(Icons.bookmark_add_outlined)),
         IconButton(onPressed: () => tap('Music'), tooltip:'Music', icon: const Icon(Icons.music_note_outlined)),
         IconButton(onPressed: () => tap('Extensions'), icon: const Icon(Icons.extension_outlined)),
       ],
@@ -387,35 +387,40 @@ class Tile extends StatelessWidget {
       'Notes': Icons.sticky_note_2_outlined, 'Weather': Icons.cloud_outlined, 'Music': Icons.music_note,
       'Themes': Icons.palette_outlined, 'Settings': Icons.settings_outlined,
     };
-    return ClipRRect(borderRadius: BorderRadius.circular(23), child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: glassBlur, sigmaY: glassBlur), child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(23),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(23),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(23),
-            border: Border.all(color: Colors.white.withValues(alpha: .13)),
-            color: surface,
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(12)), child: Icon(icon ?? icons[name] ?? Icons.widgets_outlined, color: Colors.white, size: 20)),
-              const Spacer(),
-              if (name == 'Clock')
-                StreamBuilder<DateTime>(
-                  stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
-                  builder: (context, snapshot) => Text(TimeOfDay.fromDateTime(snapshot.data ?? DateTime.now()).format(context), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.5)),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(17),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: glassBlur, sigmaY: glassBlur),
+        child: Material(
+          color: surface,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(17),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: Colors.white.withValues(alpha:.09)),
+              ),
+              child: Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Row(children:[
+                  Icon(icon ?? icons[name] ?? Icons.widgets_outlined,color:Color(0xFFB9C7D8),size:19),
+                  const Spacer(),
+                  Icon(Icons.north_east,size:13,color:Colors.white.withValues(alpha:.38)),
+                ]),
+                const Spacer(),
+                if(name=='Clock') StreamBuilder<DateTime>(
+                  stream:Stream.periodic(const Duration(seconds:1),(_)=>DateTime.now()),
+                  builder:(context,snapshot)=>Text(TimeOfDay.fromDateTime(snapshot.data??DateTime.now()).format(context),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w700,letterSpacing:-.8)),
                 ),
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: .1)),
-            ]),
+                const SizedBox(height:4),
+                Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w600,letterSpacing:.1)),
+              ]),
+            ),
           ),
         ),
       ),
-    )));
+    );
   }
 }
 List<Color> wallColors(String n)=>switch(n){'Nebula'=>[const Color(0xFF090D25),const Color(0xFF4D326F),const Color(0xFF111B3B)],'Glass tide'=>[const Color(0xFF082A3A),const Color(0xFF287C89),const Color(0xFF091A31)],'Solar'=>[const Color(0xFF341A32),const Color(0xFFB45D4E),const Color(0xFF202A46)],'Nocturne'=>[const Color(0xFF050913),const Color(0xFF17263D),const Color(0xFF090D19)],'Afterglow'=>[const Color(0xFF40223F),const Color(0xFFD47A68),const Color(0xFF202D4A)],'Dusk'=>[const Color(0xFF291B3D),const Color(0xFFB56C62)],'Deep ocean'=>[const Color(0xFF061B2A),const Color(0xFF126477)],'Mono'=>[const Color(0xFF000000),const Color(0xFF000000)],'Dream'=>[const Color(0xFF182E4A),const Color(0xFF766A9B)],_=>[const Color(0xFF071B2B),const Color(0xFF167D83),const Color(0xFF151B39)]};
