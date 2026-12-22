@@ -302,16 +302,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         else
           CustomPaint(painter: StockPaint(p.wallpaper)),
         Container(color: Colors.black.withValues(alpha: .38)),
-        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined,color:Colors.white)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
+        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Music',onPressed:()=>widget.onTap('Music'),icon:const Icon(Icons.music_note_outlined)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
           Row(children: [
             Row(children:[SvgPicture.asset('assets/light_logo.svg',width:38,height:38),const SizedBox(width:12),const Text('LIGHT',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:5,color:Colors.white))]),
             const Spacer(),
             IconButton(tooltip: 'Change wallpaper', onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper_outlined)),
-            IconButton(tooltip: 'Settings', onPressed: () => widget.onTap('Settings'), icon: const Icon(Icons.settings_outlined)),
           ]),
-          const Text('Private space. Open web.', style: TextStyle(color: Colors.white54, letterSpacing: .2)),
           const SizedBox(height: 18),
-          Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Color(0xFF242424)), color: p.glass ? Color(p.glassColor).withValues(alpha:p.glassOpacity) : Color(p.surface)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('BROWSE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white54)), const SizedBox(height: 10), const Text('Search the web.\nGo anywhere.', style: TextStyle(fontSize: 25, height: 1.12, fontWeight: FontWeight.w600, letterSpacing: -.7)), const SizedBox(height: 14), Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: () => widget.onTap('Settings'), icon: const Icon(Icons.settings_outlined, size: 16), label: const Text('Personalize in Settings')), OutlinedButton.icon(onPressed: () => widget.onTap('Music'), icon: const Icon(Icons.music_note, size: 16), label: const Text('Music'))])])),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
           Row(children: [
@@ -771,7 +768,7 @@ class _SettingsState extends State<Settings>{
   ListTile(leading:const Icon(Icons.palette_outlined),title:const Text('Appearance & customization'),subtitle:const Text('Themes, colours, liquid glass, wallpaper and widgets'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStudio(p:p,onSave:save)))),
   ListTile(leading:const Icon(Icons.wallpaper_outlined),title:const Text('Change wallpaper'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:p,onSave:save)))),
   ListTile(leading:const Icon(Icons.storefront_outlined),title:const Text('Theme store'),subtitle:const Text('Browse, apply and publish community themes for free'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStorePage(p:p,onSave:save)))),
-  ListTile(leading:const Icon(Icons.music_note),title:const Text('Music player'),subtitle:const Text('Open the BitChord web player'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const MusicPlayer()))),
+  ListTile(leading:const Icon(Icons.music_note),title:const Text('YouTube Music'),subtitle:const Text('Open the real YouTube Music service'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const MusicPlayer()))),
   SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;save(n);}),
   const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),
   const ListTile(title:Text('LIGHT Search'),subtitle:Text('Independent search index is not connected.')),
@@ -816,7 +813,7 @@ class _ThemeStoreState extends State<ThemeStorePage>{
 }
 class MusicPlayer extends StatelessWidget{
  const MusicPlayer({super.key});
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Music')),body:InAppWebView(initialUrlRequest:URLRequest(url:WebUri('https://open.bitchord.me/')),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,domStorageEnabled:true,thirdPartyCookiesEnabled:false)));
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('YouTube Music')),body:InAppWebView(initialUrlRequest:URLRequest(url:WebUri('https://music.youtube.com/')),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,domStorageEnabled:true,thirdPartyCookiesEnabled:true,mediaPlaybackRequiresUserGesture:false,useWideViewPort:true,loadWithOverviewMode:true)));
 }
 
 class SavedDownloads extends StatefulWidget{
