@@ -332,7 +332,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 150, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: p.widgetScale),
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 150, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: p.widgetScale),
             itemCount: p.widgets.length + p.customWidgets.length,
             itemBuilder: (context, i) {
               if (i < p.widgets.length) {
