@@ -18,16 +18,18 @@ import 'account.dart';
 Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); await initializeLightCloud(); runApp(const LightApp()); }
 class P{
  int accent=0xFFEDEDED,background=0xFF000000,surface=0xFF000000,glassColor=0xFFB7D8FF;
- double glassOpacity=0.18,glassBlur=18,widgetScale=1.1;
+ double glassOpacity=0.18,glassBlur=18,widgetScale=1.1,musicBarSize=64;
+ bool widgetsEnabled=true,showWatermark=false,musicBarEnabled=true;
+ String nowPlaying='';
  String wallpaper='Mono',custom='',video='',font='Roboto';bool live=false,desktop=false,glass=true;
  List<Map<String,String>> scripts=[];
  List<Map<String,String>> bookmarks=[],history=[],downloads=[];
  List<String> widgets=['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings'];
  List<Map<String,String>> customWidgets=[];List<String> extensions=[];
  P();
- P.load(SharedPreferences s){accent=s.getInt('a')??accent;if(accent==0xFFFFAD1F)accent=0xFFEDEDED;background=s.getInt('b')??background;surface=s.getInt('s')??surface;if(surface==0xFF090909)surface=0xFF000000;glassColor=s.getInt('glassColor')??glassColor;glassOpacity=s.getDouble('glassOpacity')??glassOpacity;glassBlur=s.getDouble('glassBlur')??glassBlur;widgetScale=s.getDouble('widgetScale')??widgetScale;glass=s.getBool('glass')??glass;wallpaper=s.getString('w')??wallpaper;custom=s.getString('cw')??'';video=s.getString('video')??'';font=s.getString('f')??font;live=s.getBool('live')??false;desktop=s.getBool('desktop')??false;widgets=s.getStringList('widgets')??widgets;customWidgets=(jsonDecode(s.getString('customWidgets')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();extensions=s.getStringList('extensions')??[];scripts=(jsonDecode(s.getString('scripts')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();bookmarks=(jsonDecode(s.getString('bookmarks')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();history=(jsonDecode(s.getString('history')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();downloads=(jsonDecode(s.getString('downloads')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();}
- P copy(){final n=P();n.accent=accent;n.background=background;n.surface=surface;n.glassColor=glassColor;n.glassOpacity=glassOpacity;n.glassBlur=glassBlur;n.widgetScale=widgetScale;n.glass=glass;n.wallpaper=wallpaper;n.custom=custom;n.video=video;n.font=font;n.live=live;n.desktop=desktop;n.widgets=[...widgets];n.customWidgets=customWidgets.map((e)=>Map<String,String>.from(e)).toList();n.extensions=[...extensions];n.scripts=scripts.map((e)=>Map<String,String>.from(e)).toList();n.bookmarks=bookmarks.map((e)=>Map<String,String>.from(e)).toList();n.history=history.map((e)=>Map<String,String>.from(e)).toList();n.downloads=downloads.map((e)=>Map<String,String>.from(e)).toList();return n;}
- Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setInt('glassColor',glassColor);await s.setDouble('glassOpacity',glassOpacity);await s.setDouble('glassBlur',glassBlur);await s.setDouble('widgetScale',widgetScale);await s.setBool('glass',glass);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));await s.setString('downloads',jsonEncode(downloads));}
+ P.load(SharedPreferences s){accent=s.getInt('a')??accent;if(accent==0xFFFFAD1F)accent=0xFFEDEDED;background=s.getInt('b')??background;surface=s.getInt('s')??surface;if(surface==0xFF090909)surface=0xFF000000;glassColor=s.getInt('glassColor')??glassColor;glassOpacity=s.getDouble('glassOpacity')??glassOpacity;glassBlur=s.getDouble('glassBlur')??glassBlur;widgetScale=s.getDouble('widgetScale')??widgetScale;musicBarSize=s.getDouble('musicBarSize')??musicBarSize;widgetsEnabled=s.getBool('widgetsEnabled')??true;showWatermark=s.getBool('showWatermark')??false;musicBarEnabled=s.getBool('musicBarEnabled')??true;nowPlaying=s.getString('nowPlaying')??'';glass=s.getBool('glass')??glass;wallpaper=s.getString('w')??wallpaper;custom=s.getString('cw')??'';video=s.getString('video')??'';font=s.getString('f')??font;live=s.getBool('live')??false;desktop=s.getBool('desktop')??false;widgets=s.getStringList('widgets')??widgets;customWidgets=(jsonDecode(s.getString('customWidgets')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();extensions=s.getStringList('extensions')??[];scripts=(jsonDecode(s.getString('scripts')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();bookmarks=(jsonDecode(s.getString('bookmarks')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();history=(jsonDecode(s.getString('history')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();downloads=(jsonDecode(s.getString('downloads')??'[]') as List).map((e)=>Map<String,String>.from(e)).toList();}
+ P copy(){final n=P();n.accent=accent;n.background=background;n.surface=surface;n.glassColor=glassColor;n.glassOpacity=glassOpacity;n.glassBlur=glassBlur;n.widgetScale=widgetScale;n.musicBarSize=musicBarSize;n.widgetsEnabled=widgetsEnabled;n.showWatermark=showWatermark;n.musicBarEnabled=musicBarEnabled;n.nowPlaying=nowPlaying;n.glass=glass;n.wallpaper=wallpaper;n.custom=custom;n.video=video;n.font=font;n.live=live;n.desktop=desktop;n.widgets=[...widgets];n.customWidgets=customWidgets.map((e)=>Map<String,String>.from(e)).toList();n.extensions=[...extensions];n.scripts=scripts.map((e)=>Map<String,String>.from(e)).toList();n.bookmarks=bookmarks.map((e)=>Map<String,String>.from(e)).toList();n.history=history.map((e)=>Map<String,String>.from(e)).toList();n.downloads=downloads.map((e)=>Map<String,String>.from(e)).toList();return n;}
+ Future<void> save()async{final s=await SharedPreferences.getInstance();await s.setInt('a',accent);await s.setInt('b',background);await s.setInt('s',surface);await s.setInt('glassColor',glassColor);await s.setDouble('glassOpacity',glassOpacity);await s.setDouble('glassBlur',glassBlur);await s.setDouble('widgetScale',widgetScale);await s.setDouble('musicBarSize',musicBarSize);await s.setBool('widgetsEnabled',widgetsEnabled);await s.setBool('showWatermark',showWatermark);await s.setBool('musicBarEnabled',musicBarEnabled);await s.setString('nowPlaying',nowPlaying);await s.setBool('glass',glass);await s.setString('w',wallpaper);await s.setString('cw',custom);await s.setString('video',video);await s.setString('f',font);await s.setBool('live',live);await s.setBool('desktop',desktop);await s.setStringList('widgets',widgets);await s.setString('customWidgets',jsonEncode(customWidgets));await s.setStringList('extensions',extensions);await s.setString('scripts',jsonEncode(scripts));await s.setString('bookmarks',jsonEncode(bookmarks));await s.setString('history',jsonEncode(history));await s.setString('downloads',jsonEncode(downloads));}
 }
 class LightApp extends StatefulWidget{const LightApp({super.key});@override State<LightApp> createState()=>_AppState();}
 class _AppState extends State<LightApp>{P p=P();@override void initState(){super.initState();SharedPreferences.getInstance().then((s){if(mounted)setState(()=>p=P.load(s));});}Future<void> save(P n)async{await n.save();if(mounted)setState(()=>p=n);}@override Widget build(BuildContext c)=>MaterialApp(title:'LIGHT',debugShowCheckedModeBanner:false,theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,fontFamily:p.font,scaffoldBackgroundColor:Color(p.background),canvasColor:Color(p.background),cardColor:Color(p.surface),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFF000000),surfaceTintColor:Colors.transparent,elevation:0),colorScheme:ColorScheme.fromSeed(seedColor:Color(p.accent),brightness:Brightness.dark).copyWith(surface:Color(p.surface))),home:Browser(p:p,onSave:save));}
@@ -147,6 +149,7 @@ Widget build(BuildContext c) {
       actions: [
         if (url != null) IconButton(onPressed: addBookmark, tooltip: 'Save bookmark', icon: const Icon(Icons.bookmark_add_outlined)),
         IconButton(onPressed: newTab, tooltip: 'New tab', icon: const Icon(Icons.add_box_outlined)),
+        IconButton(onPressed: () => tap('Music'), tooltip:'Music', icon: const Icon(Icons.music_note_outlined)),
         IconButton(onPressed: () => tap('Extensions'), icon: const Icon(Icons.extension_outlined)),
       ],
     ),
@@ -315,24 +318,24 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         else
           CustomPaint(painter: StockPaint(p.wallpaper)),
         Container(color: Colors.black.withValues(alpha: .38)),
-        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Music',onPressed:()=>widget.onTap('Music'),icon:const Icon(Icons.music_note_outlined)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
+        SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Music',onPressed:()=>widget.onTap('Music'),icon:const Icon(Icons.music_note_outlined)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
           Row(children: [
             Row(children:[SvgPicture.asset('assets/light_logo.svg',width:38,height:38),const SizedBox(width:12),const Text('LIGHT',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:5,color:Colors.white))]),
             const Spacer(),
-            IconButton(tooltip: 'Change wallpaper', onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper_outlined)),
           ]),
           const SizedBox(height: 18),
+          if (p.musicBarEnabled) SizedBox(height:p.musicBarSize,child:Material(color:Colors.white.withValues(alpha:.10),borderRadius:BorderRadius.circular(18),child:InkWell(borderRadius:BorderRadius.circular(18),onTap:()=>widget.onTap('Music'),child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[const Icon(Icons.music_note_rounded),const SizedBox(width:12),Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('NOW PLAYING',style:TextStyle(fontSize:9,letterSpacing:1.5,color:Colors.white70)),Text(p.nowPlaying.isEmpty?'YouTube Music':p.nowPlaying,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w600))])),const Icon(Icons.open_in_new,size:17)]))))),
           if (widget.notice != null) Padding(padding: const EdgeInsets.all(12), child: Text(widget.notice!)),
           const SizedBox(height: 20),
-          Row(children: [
+          if (p.widgetsEnabled) Row(children: [
             const Text('YOUR SPACE', style: TextStyle(letterSpacing: 2, fontSize: 11)),
             const Spacer(),
             TextButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add), label: const Text('Add widget')),
           ]),
-          GridView.builder(
+          if (p.widgetsEnabled) GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 150, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: p.widgetScale),
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 150*p.widgetScale, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.12),
             itemCount: p.widgets.length + p.customWidgets.length,
             itemBuilder: (context, i) {
               if (i < p.widgets.length) {
@@ -350,9 +353,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               }, icon: item['type'] == 'Link' ? Icons.link : Icons.sticky_note_2, surface: p.glass ? Color(p.glassColor).withValues(alpha:p.glassOpacity) : Color(p.surface), glassBlur: p.glass ? p.glassBlur : 0);
             },
           ),
-          const SizedBox(height: 22),
-          const Text('CHROMIUM ENGINE', style: TextStyle(letterSpacing: 2, fontSize: 11, color: Colors.white70)),
-          const Text('LIGHT is the browser interface. Pages use Android System WebView, the Chromium-based engine provided by Android.', style: TextStyle(color: Colors.white70, height: 1.5)),
+          if (p.showWatermark) const Align(alignment:Alignment.centerRight,child:Padding(padding:EdgeInsets.only(top:18),child:Text('LIGHT',style:TextStyle(letterSpacing:3,color:Colors.white38,fontWeight:FontWeight.w700)))),
         ]))])),
       ]);
     });
@@ -627,14 +628,39 @@ class _ThemeState extends State<ThemeStudio> {
 }
 class HueWheel extends StatelessWidget{const HueWheel({super.key,required this.color,required this.onChanged});final Color color;final ValueChanged<int> onChanged;void pick(Offset p){final dx=p.dx-120,dy=p.dy-120,h=(math.atan2(dy,dx)*180/math.pi+360)%360;onChanged(0xFF000000|(HSVColor.fromAHSV(1,h,1,1).toColor().value&0xFFFFFF));}@override Widget build(BuildContext c)=>GestureDetector(onPanDown:(d)=>pick(d.localPosition),onPanUpdate:(d)=>pick(d.localPosition),child:CustomPaint(size:const Size(240,240),painter:WheelPaint(color)));}
 class WheelPaint extends CustomPainter{WheelPaint(this.color);final Color color;@override void paint(Canvas c,Size s){final o=Offset(s.width/2,s.height/2),r=s.width*.43;for(int i=0;i<360;i++){final a=i*math.pi/180;c.drawLine(o+Offset(math.cos(a)*(r-8),math.sin(a)*(r-8)),o+Offset(math.cos(a)*(r+8),math.sin(a)*(r+8)),Paint()..color=HSVColor.fromAHSV(1,i.toDouble(),1,1).toColor()..strokeWidth=2);}c.drawCircle(o,r-22,Paint()..color=color);c.drawCircle(o,r-22,Paint()..style=PaintingStyle.stroke..color=Colors.white70..strokeWidth=2);}@override bool shouldRepaint(covariant WheelPaint o)=>o.color!=color;}
+class WidgetSettings extends StatefulWidget{
+ const WidgetSettings({super.key,required this.p,required this.onSave});
+ final P p;final Future<void> Function(P) onSave;
+ @override State<WidgetSettings> createState()=>_WidgetSettingsState();
+}
+class _WidgetSettingsState extends State<WidgetSettings>{
+ late P v=widget.p.copy();
+ Future<void> save()async{await widget.onSave(v.copy());if(mounted)setState((){});}
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Homepage widgets')),body:ListView(padding:const EdgeInsets.all(16),children:[
+  SwitchListTile(value:v.widgetsEnabled,title:const Text('Enable homepage widgets'),subtitle:const Text('Hide or show all widgets together'),onChanged:(x){v.widgetsEnabled=x;save();}),
+  const SizedBox(height:8),
+  const Text('WIDGET SIZE',style:TextStyle(letterSpacing:1.5)),
+  Slider(value:v.widgetScale,min:.72,max:1.65,divisions:18,label:v.widgetScale.toStringAsFixed(2),onChanged:(x){v.widgetScale=x;save();}),
+  const Text('Drag to reorder widgets. Changes are reflected on the homepage.'),
+  ReorderableListView(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),buildDefaultDragHandles:true,onReorder:(a,b){if(b>a)b--;final item=v.widgets.removeAt(a);v.widgets.insert(b,item);save();},children:[for(final name in v.widgets)ListTile(key:ValueKey(name),leading:const Icon(Icons.drag_handle),title:Text(name),trailing:IconButton(icon:const Icon(Icons.remove_circle_outline),onPressed:(){v.widgets.remove(name);save();}))]),
+  const Divider(),
+  const Text('AVAILABLE WIDGETS',style:TextStyle(letterSpacing:1.5)),
+  ...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather'].where((x)=>!v.widgets.contains(x)).map((x)=>ListTile(title:Text(x),leading:const Icon(Icons.widgets_outlined),trailing:IconButton(icon:const Icon(Icons.add_circle_outline),onPressed:(){v.widgets.add(x);save();}))),
+  const Divider(),
+  FilledButton.icon(onPressed:()async{final title=TextEditingController(),value=TextEditingController();String kind='Link';final ok=await showDialog<bool>(context:c,builder:(d)=>StatefulBuilder(builder:(d,setD)=>AlertDialog(title:const Text('Add a custom widget'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<String>(value:kind,items:const [DropdownMenuItem(value:'Link',child:Text('Website shortcut')),DropdownMenuItem(value:'Note',child:Text('Note'))],onChanged:(x)=>setD(()=>kind=x??'Link')),TextField(controller:title,decoration:const InputDecoration(labelText:'Widget title')),TextField(controller:value,decoration:InputDecoration(labelText:kind=='Link'?'Website URL':'Note text'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Add'))])));if(ok==true&&title.text.trim().isNotEmpty&&value.text.trim().isNotEmpty){v.customWidgets.add({'title':title.text.trim(),'value':value.text.trim(),'type':kind});await save();}title.dispose();value.dispose();},icon:const Icon(Icons.add),label:const Text('Add custom widget')),
+  for(final item in v.customWidgets)ListTile(title:Text(item['title']??'Custom'),subtitle:Text(item['type']??'Widget'),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:(){v.customWidgets.remove(item);save();})),
+ ]));
+}
 class Wallpapers extends StatelessWidget{
  const Wallpapers({super.key,required this.p,required this.onSave});
  final P p;final Future<void> Function(P) onSave;
  Future<void> apply(BuildContext c,P next)async{await onSave(next);if(c.mounted)Navigator.pop(c);}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('LIGHT Wallpapers')),body:ListView(padding:const EdgeInsets.all(16),children:[
-  const Text('LIGHT STOCK WALLPAPERS'),
+  const Text('NORMAL WALLPAPERS',style:TextStyle(letterSpacing:1.5,fontWeight:FontWeight.w700)),
   ...['Aurora','Dusk','Deep ocean','Mono','Dream','Nebula','Glass tide','Solar','Nocturne','Afterglow'].map((name)=>ListTile(leading:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(width:58,height:58,child:CustomPaint(painter:StockPaint(name)))),title:Text(name),subtitle:Text(name==p.wallpaper?'Currently selected':'LIGHT original artwork'),trailing:name==p.wallpaper?const Icon(Icons.check_circle):null,onTap:(){final n=p.copy();n.wallpaper=name;n.custom='';n.video='';n.live=false;apply(c,n);})),
   ListTile(leading:const Icon(Icons.image),title:const Text('Choose image from device'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.image);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'img';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.custom=dest.path;n.video='';n.live=false;await apply(c,n);}),
+  const Divider(height:32),
+  const Text('LIVE WALLPAPERS',style:TextStyle(letterSpacing:1.5,fontWeight:FontWeight.w700)),
   ListTile(leading:const Icon(Icons.movie_creation_outlined),title:const Text('Choose live video wallpaper'),subtitle:const Text('Muted, looping video stored on this device'),onTap:()async{final f=await FilePicker.platform.pickFiles(type:FileType.video);final path=f?.files.single.path;if(path==null)return;final ext=path.contains('.')?path.split('.').last:'mp4';final dir=await getApplicationDocumentsDirectory();final dest=File('${dir.path}/light_wallpaper_${DateTime.now().millisecondsSinceEpoch}.$ext');await File(path).copy(dest.path);final n=p.copy();n.video=dest.path;n.custom='';n.live=false;await apply(c,n);}),
   SwitchListTile(value:p.live,title:const Text('Animated LIGHT wallpaper'),onChanged:(v){final n=p.copy();n.live=v;n.custom='';n.video='';apply(c,n);}),
  ]));
@@ -780,12 +806,17 @@ class _SettingsState extends State<Settings>{
  late P p=widget.p.copy();
  Future<void> save(P next)async{await widget.onSave(next);if(mounted)setState(()=>p=next);}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Settings')),body:ListView(children:[
-  ListTile(leading:const Icon(Icons.palette_outlined),title:const Text('Appearance & customization'),subtitle:const Text('Themes, colours, liquid glass, wallpaper and widgets'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStudio(p:p,onSave:save)))),
-  ListTile(leading:const Icon(Icons.wallpaper_outlined),title:const Text('Change wallpaper'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:p,onSave:save)))),
+  const Padding(padding:EdgeInsets.fromLTRB(16,18,16,6),child:Text('CUSTOMISATION',style:TextStyle(letterSpacing:1.8,fontWeight:FontWeight.w700,color:Colors.white70))),
+  ListTile(leading:const Icon(Icons.palette_outlined),title:const Text('Themes & appearance'),subtitle:const Text('Colours, liquid glass and fonts'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStudio(p:p,onSave:save)))),
+  ListTile(leading:const Icon(Icons.wallpaper_outlined),title:const Text('Wallpaper'),subtitle:const Text('Normal and live wallpapers'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Wallpapers(p:p,onSave:save)))),
+  ListTile(leading:const Icon(Icons.widgets_outlined),title:const Text('Widgets'),subtitle:const Text('Enable, resize, add and arrange homepage widgets'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>WidgetSettings(p:p,onSave:save)))),
   ListTile(leading:const Icon(Icons.storefront_outlined),title:const Text('Theme store'),subtitle:const Text('Browse, apply and publish community themes for free'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ThemeStorePage(p:p,onSave:save)))),
-  ListTile(leading:const Icon(Icons.music_note),title:const Text('YouTube Music'),subtitle:const Text('Open the real YouTube Music service'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const MusicPlayer()))),
+  ListTile(leading:const Icon(Icons.music_note),title:const Text('YouTube Music'),subtitle:const Text('Open the real YouTube Music service'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>MusicPlayer(onTrackChanged:(t)async{final n=p.copy();n.nowPlaying=t;await save(n);})))),
   SwitchListTile(value:p.desktop,title:const Text('Desktop site mode'),onChanged:(v){final n=p.copy();n.desktop=v;save(n);}),
-  const ListTile(title:Text('Browser engine'),subtitle:Text('Android System WebView (Chromium-based).')),
+  SwitchListTile(value:p.widgetsEnabled,title:const Text('Show homepage widgets'),subtitle:const Text('Turn the complete widget area on or off'),onChanged:(v){final n=p.copy();n.widgetsEnabled=v;save(n);}),
+  SwitchListTile(value:p.showWatermark,title:const Text('Show LIGHT watermark'),subtitle:const Text('Display small LIGHT branding on the homepage'),onChanged:(v){final n=p.copy();n.showWatermark=v;save(n);}),
+  SwitchListTile(value:p.musicBarEnabled,title:const Text('Show music bar on homepage'),onChanged:(v){final n=p.copy();n.musicBarEnabled=v;save(n);}),
+  ListTile(title:const Text('Music bar size'),subtitle:Slider(value:p.musicBarSize,min:48,max:104,divisions:14,onChanged:(v){final n=p.copy();n.musicBarSize=v;save(n);})),
   const ListTile(title:Text('LIGHT Search'),subtitle:Text('Independent search index is not connected.')),
   const ListTile(title:Text('Extensions'),subtitle:Text('LIGHT JavaScript content scripts; Chrome and Firefox packages are not supported.')),
   ListTile(leading:const Icon(Icons.cleaning_services_outlined),title:const Text('Clear browsing data'),subtitle:const Text('Clear history, cache and cookies. Bookmarks stay.'),onTap:()async{final ok=await showDialog<bool>(context:c,builder:(d)=>AlertDialog(title:const Text('Clear browsing data?'),content:const Text('This removes local history, cached files and website cookies. Bookmarks and notes are kept.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Clear data'))]));if(ok==true)await widget.onClear();}),
@@ -826,9 +857,14 @@ class _ThemeStoreState extends State<ThemeStorePage>{
  Future<void> removeTheme(Map<String,dynamic> row)async{try{await lightSupabase.from('light_themes').delete().eq('id',row['id']);await load();}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not remove this theme.')));}}
  @override Widget build(BuildContext c){final uid=lightSupabase.auth.currentUser?.id;return Scaffold(appBar:AppBar(title:const Text('LIGHT Theme Store'),actions:[IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),floatingActionButton:FloatingActionButton.extended(onPressed:publish,icon:const Icon(Icons.cloud_upload_outlined),label:const Text('Publish theme')),body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(error!),TextButton(onPressed:load,child:const Text('Retry'))])):themes.isEmpty?const Center(child:Text('No community themes yet. Be the first to publish one.')):ListView.builder(padding:const EdgeInsets.fromLTRB(16,16,16,90),itemCount:themes.length,itemBuilder:(c,i){final row=themes[i];final data=row['theme'] is Map?Map<String,dynamic>.from(row['theme'] as Map):<String,dynamic>{};final accent=data['accent'] is num?Color((data['accent'] as num).toInt()):Colors.blueGrey;return Card(child:ListTile(leading:CircleAvatar(backgroundColor:accent,child:const Icon(Icons.palette_outlined,color:Colors.white)),title:Text((row['name']??'Untitled').toString()),subtitle:Text((row['description']??'Community theme').toString(),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>applyTheme(row),trailing:uid!=null&&row['user_id']==uid?IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>removeTheme(row)):const Icon(Icons.download_outlined)));}));}
 }
-class MusicPlayer extends StatelessWidget{
- const MusicPlayer({super.key});
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('YouTube Music')),body:InAppWebView(initialUrlRequest:URLRequest(url:WebUri('https://music.youtube.com/')),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,domStorageEnabled:true,thirdPartyCookiesEnabled:true,mediaPlaybackRequiresUserGesture:false,useWideViewPort:true,loadWithOverviewMode:true)));
+class MusicPlayer extends StatefulWidget{
+ const MusicPlayer({super.key,this.onTrackChanged});
+ final ValueChanged<String>? onTrackChanged;
+ @override State<MusicPlayer> createState()=>_MusicPlayerState();
+}
+class _MusicPlayerState extends State<MusicPlayer>{
+ String lastTitle='YouTube Music';
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('YouTube Music')),body:InAppWebView(initialUrlRequest:URLRequest(url:WebUri('https://music.youtube.com/')),initialSettings:InAppWebViewSettings(javaScriptEnabled:true,domStorageEnabled:true,thirdPartyCookiesEnabled:true,mediaPlaybackRequiresUserGesture:false,useWideViewPort:true,loadWithOverviewMode:true,allowsInlineMediaPlayback:true),onTitleChanged:(controller,title){final value=(title??'').trim();if(value.isNotEmpty&&value!=lastTitle){lastTitle=value;widget.onTrackChanged?.call(value);}}));
 }
 
 class SavedDownloads extends StatefulWidget{
