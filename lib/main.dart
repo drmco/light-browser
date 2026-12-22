@@ -301,12 +301,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           CustomPaint(painter: LivePaint(colors, a.value))
         else
           CustomPaint(painter: StockPaint(p.wallpaper)),
-        Container(color: Colors.black.withValues(alpha: .72)),
+        Container(color: Colors.black.withValues(alpha: .38)),
         SafeArea(child: Row(children:[Container(width:58,color:const Color(0xFF000000),child:Column(children:[const SizedBox(height:12),SvgPicture.asset('assets/light_logo.svg',width:32,height:32),const SizedBox(height:24),IconButton(tooltip:'Home',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.home_filled)),IconButton(tooltip:'Search',onPressed:()=>widget.onTap('Search'),icon:const Icon(Icons.search)),IconButton(tooltip:'Bookmarks',onPressed:()=>widget.onTap('Bookmarks'),icon:const Icon(Icons.bookmark_outline)),IconButton(tooltip:'History',onPressed:()=>widget.onTap('History'),icon:const Icon(Icons.history)),IconButton(tooltip:'Downloads',onPressed:()=>widget.onTap('Downloads'),icon:const Icon(Icons.download_outlined)),const Spacer(),IconButton(tooltip:'Account',onPressed:()=>widget.onTap('Account'),icon:const Icon(Icons.person_outline)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined,color:Colors.white)),IconButton(tooltip:'Settings',onPressed:()=>widget.onTap('Settings'),icon:const Icon(Icons.settings_outlined)),const SizedBox(height:10)])),Expanded(child:ListView(padding:const EdgeInsets.all(20),children:[
           Row(children: [
             Row(children:[SvgPicture.asset('assets/light_logo.svg',width:38,height:38),const SizedBox(width:12),const Text('LIGHT',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:5,color:Colors.white))]),
             const Spacer(),
-            IconButton(onPressed: () => widget.onTap('Settings'), icon: const Icon(Icons.settings_outlined)),
+            IconButton(tooltip: 'Change wallpaper', onPressed: widget.onWallpaper, icon: const Icon(Icons.wallpaper_outlined)),
+            IconButton(tooltip: 'Settings', onPressed: () => widget.onTap('Settings'), icon: const Icon(Icons.settings_outlined)),
           ]),
           const Text('Private space. Open web.', style: TextStyle(color: Colors.white54, letterSpacing: .2)),
           const SizedBox(height: 18),
@@ -484,7 +485,7 @@ class _ThemeState extends State<ThemeStudio> {
       if (decoded['live'] is bool) next.live = decoded['live'] as bool;
       if (decoded['desktop'] is bool) next.desktop = decoded['desktop'] as bool;
       final widgets = decoded['widgets'];
-      const allowedWidgets = ['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings'];
+      const allowedWidgets = ['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather'];
       if (widgets is List && widgets.every((e) => e is String && allowedWidgets.contains(e))) {
         next.widgets = widgets.cast<String>().toSet().toList();
       }
@@ -588,7 +589,7 @@ class _ThemeState extends State<ThemeStudio> {
               ),
           ],
         ),
-        ...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Themes','Settings']
+        ...['Clock','Search','Bookmarks','History','Downloads','Extensions','Notes','Music','Themes','Account','Settings','Weather']
           .where((name) => !v.widgets.contains(name))
           .map((name) => SwitchListTile(
             key: ValueKey('disabled-$name'),
