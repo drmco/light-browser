@@ -1,6 +1,7 @@
 name: Build LIGHT Android APK
 # Uses Node.js 24-compatible GitHub Actions runtimes.
 # APK build can also be started manually with workflow_dispatch.
+# Re-run after correcting the Dart analyzer errors.
 
 on:
   workflow_dispatch:
