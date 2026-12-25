@@ -50,6 +50,7 @@ class _LightAccountPageState extends State<LightAccountPage> {
         final result = await lightSupabase.auth.signUp(
           email: email.text.trim(),
           password: password.text,
+          emailRedirectTo: 'com.drmco.light://login-callback/',
         );
         if (result.session == null) {
           message = 'Account created. Check your email to confirm it, then sign in.';
